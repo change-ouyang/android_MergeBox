@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MergeBox · 界面预览</title>
+<style>
+  :root{
+    --bg:#0E1116; --surface:#141A21; --surface2:#1F2833;
+    --primary:#7CC0FF; --on:#E6EDF3; --muted:#AEBBC9; --outline:#3A4552;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; min-height:100%}
+  body{
+    background:radial-gradient(1100px 720px at 50% -12%, #18232e 0%, #0a0e12 62%, #06090c 100%);
+    color:var(--on);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC","Microsoft YaHei",sans-serif;
+    display:flex; align-items:center; justify-content:center; gap:54px;
+    padding:36px 28px; flex-wrap:wrap;
+  }
+
+  /* ---------- 左侧说明 ---------- */
+  .notes{max-width:350px; display:flex; flex-direction:column; gap:17px}
+  .notes h1{font-size:24px; margin:0; letter-spacing:.3px}
+  .notes h1 span{color:var(--primary)}
+  .notes .lead{margin:0; font-size:13px; line-height:1.7; color:var(--muted)}
+  .tabs{display:flex; gap:8px; flex-wrap:wrap}
+  .tabs button{
+    background:transparent; border:1px solid var(--outline); color:var(--muted);
+    padding:7px 13px; border-radius:999px; font-size:12.5px; cursor:pointer;
+    font-family:inherit;
+  }
+  .tabs button.on{background:#123650; border-color:#2f6f9e; color:var(--primary)}
+  .notes ul{margin:0; padding-left:16px; font-size:12.5px; line-height:1.85; color:var(--muted)}
+  .notes code{background:rgba(124,192,255,.1); color:#b8dcff; padding:1px 5px; border-radius:4px; font-size:11.5px}
+  .badge{
+    display:inline-flex; align-items:center; gap:6px; align-self:flex-start;
+    font-size:11.5px; color:#9bd1ff; background:rgba(124,192,255,.09);
+    border:1px solid rgba(124,192,255,.25); padding:4px 10px; border-radius:999px;
+  }
+
+  /* ---------- 手机框 ---------- */
+  .phone{
+    position:relative; width:392px; height:846px; padding:9px; flex:0 0 auto;
+    background:#05080b; border-radius:46px;
+    box-shadow:0 44px 96px rgba(0,0,0,.7), 0 0 0 1px #2a323c, 0 0 0 9px #0b0f13;
+  }
+  .screen{
+    position:relative; width:100%; height:100%; border-radius:38px; overflow:hidden;
+    background:var(--bg); display:flex; flex-direction:column;
+  }
+  .status{
+    height:42px; flex:0 0 auto; display:flex; align-items:center; justify-content:space-between;
+    padding:0 28px; font-size:12px; color:#dbe6f0; letter-spacing:.4px;
+  }
+  .status .dots{display:flex; gap:4px; align-items:center}
+  .status .bar{width:3px; border-radius:2px; background:#dbe6f0}
+  .notch{
+    position:absolute; top:9px; left:50%; transform:translateX(-50%);
+    width:104px; height:26px; background:#05080b; border-radius:0 0 16px 16px; z-index:5;
+  }
+  .homebar{
+    position:absolute; bottom:8px; left:50%; transform:translateX(-50%);
+    width:128px; height:4px; border-radius:3px; background:rgba(230,237,243,.55); z-index:6;
+  }
+
+  .view{display:none; flex:1; min-height:0; flex-direction:column}
+  .view.on{display:flex}
+
+  /* ---------- 首页：与 HomeScreen.kt / Theme.kt 一致 ---------- */
+  .topbar{
+    height:64px; flex:0 0 auto; display:flex; align-items:center; justify-content:space-between;
+    padding:8px 12px 8px 20px; background:var(--surface);
+  }
+  .topbar .title{font-size:22px; font-weight:600; line-height:1.15}
+  .topbar .titlerow{display:flex; align-items:center; gap:8px}
+  .dot{width:8px; height:8px; border-radius:50%; background:#4ADE80; display:none}
+  .dot.on{display:inline-block}
+  .topbar .ver{font-size:11.5px; color:var(--muted); margin-top:3px}
+  .iconbtn{
+    width:40px; height:40px; border-radius:20px; border:0; background:transparent;
+    color:var(--on); display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .iconbtn:hover{background:rgba(124,192,255,.12)}
+  .iconbtn svg{width:21px; height:21px; fill:currentColor}
+  .homebody{padding:20px 16px; display:flex; flex-direction:column; gap:16px}
+  .cards{display:flex; gap:12px}
+  .entry{
+    flex:1; height:180px; background:var(--surface2); border-radius:16px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:16px; cursor:pointer; text-align:center;
+    transition:transform .12s ease, background .12s ease;
+  }
+  .entry:hover{background:#253140; transform:translateY(-2px)}
+  .entry:active{transform:scale(.98)}
+  .entry svg{width:40px; height:40px; fill:var(--primary)}
+  .entry .name{font-size:16px; font-weight:700; margin-top:14px}
+
+  /* ---------- P站看图子页（原生 Compose 页面布局示意） ---------- */
+  .subbar{
+    height:52px; flex:0 0 auto; display:flex; align-items:center; gap:4px;
+    padding:0 12px; border-bottom:1px solid rgba(255,255,255,.06);
+  }
+  .subbar .label{font-size:16px; font-weight:500}
+  .pstation{padding:14px 16px; display:flex; flex-direction:column; gap:12px; flex:1; min-height:0}
+  .pstation .row{display:flex; gap:8px; align-items:center}
+  .input{
+    flex:1; background:var(--surface); border:1px solid var(--outline); border-radius:12px;
+    padding:13px 14px; color:var(--on); font-size:13px; font-family:inherit;
+  }
+  .input::placeholder{color:#6f8092}
+  .chip{
+    border:1px solid var(--outline); background:var(--surface); color:var(--muted);
+    border-radius:18px; padding:5px 13px; font-size:12px; font-family:inherit; cursor:pointer;
+  }
+  .chip.on{background:#11395C; border-color:#2f6f9e; color:var(--primary)}
+  .primarybtn{
+    background:var(--primary); color:#00203A; border:0; border-radius:18px;
+    padding:12px; font-size:14px; font-weight:600; font-family:inherit; cursor:pointer;
+  }
+
+  /* ---------- 流量消耗器子页：真实 www 页面 ---------- */
+  .speedwrap{flex:1; min-height:0; background:#f5f5f5}
+  .speedwrap iframe{width:100%; height:100%; border:0; display:block}
+
+  /* ---------- 新版本弹框 ---------- */
+  .overlay{
+    position:absolute; inset:0; background:rgba(0,0,0,.62); z-index:20;
+    display:none; align-items:center; justify-content:center; padding:22px;
+  }
+  .overlay.on{display:flex}
+  .dlg{
+    width:100%; background:var(--surface2); border-radius:24px;
+    padding:22px 20px 14px; box-shadow:0 20px 50px rgba(0,0,0,.55);
+  }
+  .dlg h3{margin:0 0 10px; font-size:19px}
+  .dlg p{margin:0; font-size:12.5px; line-height:1.7; color:var(--muted); min-height:18px}
+  .dlg .actions{display:flex; justify-content:flex-end; gap:8px; margin-top:18px}
+  .dlg .btn{
+    border:0; background:transparent; color:var(--primary); font-family:inherit;
+    font-size:13px; padding:9px 14px; border-radius:18px; cursor:pointer;
+  }
+  .dlg .btn.solid{background:#123650}
+  .progress{margin-top:14px}
+  .progress .track{height:4px; border-radius:2px; background:#0e1116; overflow:hidden}
+  .progress .fill{height:100%; width:0; background:var(--primary); transition:width .14s linear}
+  .progress .pct{font-size:11.5px; color:var(--muted); margin-top:6px}
+</style>
+</head>
+<body>
+
+<div class="notes">
+  <div class="badge">● Android 合并工程 · com.mergebox.app</div>
+  <h1><span>MergeBox</span> 界面预览</h1>
+  <p class="lead">把「流量消耗器」与「P站看图」合成一个 APK。首页用 Material3 深色主题并列两个入口，点击进入各自功能页；冷启动自动检查更新，有新版时标题旁亮小绿点，点右上角刷新弹出新版本框并下载安装。</p>
+  <div class="tabs">
+    <button class="on" data-go="home">首页</button>
+    <button data-go="pstation">P站看图</button>
+    <button data-go="speed">流量消耗器</button>
+  </div>
+  <ul>
+    <li>首页：<code>ui/HomeScreen.kt</code> + <code>ui/Theme.kt</code></li>
+    <li>P站：复用原 <code>android_pstation</code> 全部 Compose 页面</li>
+    <li>流量消耗器：点进去加载的是<strong>真实的 <code>www/</code> 页面</strong>，可直接交互预览</li>
+    <li>桥接：<code>bridge.js</code> + <code>SpeedBridge.java</code> 顶替 Capacitor 插件</li>
+    <li>更新检查：<code>UpdateViewModel.kt</code> + <code>UpdateChecker.kt</code></li>
+  </ul>
+  <p class="lead">提示：浏览器预览下原生能力（后台泵、咪咕解析、通知权限）不可用，这些只在 APK 内生效。</p>
+</div>
+
+<div class="phone">
+  <div class="notch"></div>
+  <div class="screen">
+    <div class="status">
+      <span>14:41</span>
+      <div class="dots">
+        <span class="bar" style="height:5px"></span><span class="bar" style="height:8px"></span>
+        <span class="bar" style="height:11px"></span><span class="bar" style="height:13px"></span>
+      </div>
+    </div>
+
+    <!-- 首页 -->
+    <div class="view on" id="view-home">
+      <div class="topbar">
+        <div>
+          <div class="titlerow"><span class="title">MergeBox</span><span class="dot" id="updateDot"></span></div>
+          <div class="ver">v1.0.1</div>
+        </div>
+        <button class="iconbtn" title="刷新 / 查看新版本" onclick="refreshUpdate()">
+          <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+        </button>
+      </div>
+      <div class="homebody">
+        <div class="cards">
+          <div class="entry" onclick="show('speed')">
+            <svg viewBox="0 0 24 24"><path d="M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zM10.59 15.41a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z"/></svg>
+            <div class="name">流量消耗器</div>
+          </div>
+          <div class="entry" onclick="show('pstation')">
+            <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+            <div class="name">P站看图</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P站看图 -->
+    <div class="view" id="view-pstation">
+      <div class="subbar">
+        <button class="iconbtn" onclick="show('home')" title="返回首页">
+          <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <div class="label">P站看图</div>
+      </div>
+      <div class="pstation">
+        <div class="row">
+          <input class="input" placeholder="输入作品ID，或粘贴 pixiv 作品链接">
+        </div>
+        <div class="row">
+          <button class="chip on">jpg</button>
+          <button class="chip">png</button>
+          <button class="chip">gif</button>
+          <span style="flex:1"></span>
+          <button class="chip" onclick="toast('历史记录（原生实现）')">历史</button>
+        </div>
+        <button class="primarybtn" onclick="toast('原生 Compose 解析：填入真实作品 ID 即可拉图')">解析并预览</button>
+      </div>
+    </div>
+
+    <!-- 流量消耗器（真实页面） -->
+    <div class="view" id="view-speed">
+      <div class="subbar">
+        <button class="iconbtn" onclick="show('home')" title="返回首页">
+          <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <div class="label">流量消耗器</div>
+      </div>
+      <div class="speedwrap">
+        <iframe id="speedFrame" title="流量消耗器真实页面"></iframe>
+      </div>
+    </div>
+
+    <div class="overlay" id="updateOverlay">
+      <div class="dlg">
+        <h3 id="dlgTitle">发现新版本 v1.0.99</h3>
+        <p id="dlgText">当前 v1.0.1，下载完成后会直接唤起系统安装器。</p>
+        <div class="progress" id="dlgProgress" style="display:none">
+          <div class="track"><div class="fill" id="dlgFill"></div></div>
+          <div class="pct" id="dlgPct">0%</div>
+        </div>
+        <div class="actions" id="dlgActions">
+          <button class="btn" onclick="dismissUpdate()">以后再说</button>
+          <button class="btn solid" onclick="downloadUpdate()">下载并安装</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="homebar"></div>
+  </div>
+</div>
+
+<script>
+  let speedLoaded = false;
+  function show(name) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
+    document.getElementById('view-' + name).classList.add('on');
+    document.querySelectorAll('.tabs button').forEach(b =>
+      b.classList.toggle('on', b.dataset.go === name));
+    if (name === 'speed' && !speedLoaded) {
+      document.getElementById('speedFrame').src = '../app/src/main/assets/public/index.html';
+      speedLoaded = true;
+    }
+  }
+  document.querySelectorAll('.tabs button').forEach(b =>
+    b.addEventListener('click', () => show(b.dataset.go)));
+  function toast(text) {
+    let el = document.getElementById('toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'toast';
+      el.style.cssText = 'position:absolute;left:50%;bottom:64px;transform:translateX(-50%);background:#2b3946;color:#e6edf3;padding:9px 16px;border-radius:20px;font-size:12px;z-index:30;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.4)';
+      document.querySelector('.screen').appendChild(el);
+    }
+    el.textContent = text;
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.style.display = 'none', 2200);
+  }
+
+  // 模拟 UpdateViewModel：冷启动静默检查 → 绿点；点刷新 → 弹框 → 下载安装
+  function refreshUpdate() {
+    document.getElementById('updateDot').classList.add('on');
+    document.getElementById('dlgTitle').textContent = '发现新版本 v1.0.99';
+    document.getElementById('dlgText').textContent = '当前 v1.0.1，下载完成后会直接唤起系统安装器。';
+    document.getElementById('dlgProgress').style.display = 'none';
+    document.getElementById('dlgActions').style.display = 'flex';
+    document.getElementById('updateOverlay').classList.add('on');
+  }
+  function dismissUpdate() {
+    // 关闭弹框但保留绿点
+    document.getElementById('updateOverlay').classList.remove('on');
+  }
+  function downloadUpdate() {
+    document.getElementById('dlgActions').style.display = 'none';
+    document.getElementById('dlgTitle').textContent = '正在下载 v1.0.99';
+    document.getElementById('dlgText').textContent = '';
+    document.getElementById('dlgProgress').style.display = 'block';
+    let pct = 0;
+    const timer = setInterval(() => {
+      pct = Math.min(100, pct + 8);
+      document.getElementById('dlgFill').style.width = pct + '%';
+      document.getElementById('dlgPct').textContent = pct + '%';
+      if (pct >= 100) {
+        clearInterval(timer);
+        setTimeout(() => {
+          dismissUpdate();
+          document.getElementById('updateDot').classList.remove('on');
+          toast('已唤起系统安装器（预览模拟）');
+        }, 350);
+      }
+    }, 120);
+  }
+</script>
+</body>
+</html>
