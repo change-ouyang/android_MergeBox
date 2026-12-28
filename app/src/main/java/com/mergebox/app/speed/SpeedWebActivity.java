@@ -2,15 +2,19 @@ package com.mergebox.app.speed;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.content.res.AssetManager;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.util.Log;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.ScrollView;
+import android.widget.TextView;
 
 import androidx.annotation.Nullable;
+import androidx.webkit.WebViewAssetLoader;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -34,42 +38,72 @@ import java.util.Map;
  */
 public class SpeedWebActivity extends Activity {
 
-    private static final String LOCAL_HOST = "mergebox.local";
-    private static final String BASE_URL = "https://" + LOCAL_HOST + "/public/index.html";
+    private static final String TAG = "MergeBoxSpeed";
+    private static final String ASSET_HOST = "appassets.androidplatform.net";
+    private static final String BASE_URL = "https://" + ASSET_HOST + "/assets/public/index.html";
     private static final String UA =
             "Mozilla/5.0 (Linux; Android 13; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36";
 
     private WebView webView;
+    private WebViewAssetLoader assetLoader;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        try {
+            assetLoader = new WebViewAssetLoader.Builder()
+                    .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                    .build();
+            webView = new WebView(this);
+            setContentView(webView);
 
-        webView = new WebView(this);
-        setContentView(webView);
+            WebSettings s = webView.getSettings();
+            s.setJavaScriptEnabled(true);
+            s.setDomStorageEnabled(true);
+            s.setAllowFileAccess(false);
+            s.setAllowContentAccess(false);
+            s.setCacheMode(WebSettings.LOAD_DEFAULT);
+            s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+            s.setUserAgentString(UA);
 
-        WebSettings s = webView.getSettings();
-        s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);
-        s.setAllowFileAccess(false);
-        s.setAllowContentAccess(false);
-        s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
-        s.setUserAgentString(UA);
+            webView.addJavascriptInterface(new SpeedBridge(this, webView), "__MergeBoxNative");
+            webView.setWebViewClient(new WebViewClient() {
+                @Override
+                public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                    try {
+                        return proxy(request);
+                    } catch (Throwable t) {
+                        Log.w(TAG, "proxy failed: " + request.getUrl(), t);
+                        return errorResponse(502, "Bad Gateway");
+                    }
+                }
+            });
+            webView.loadUrl(BASE_URL);
+        } catch (Throwable t) {
+            // 不闪退：把真实异常直接显示在页面上，方便真机定位 OEM/系统 WebView 问题
+            showError(t);
+        }
+    }
 
-        webView.addJavascriptInterface(new SpeedBridge(this, webView), "__MergeBoxNative");
-        webView.setWebViewClient(new WebViewClient() {
-            @Override
-            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                return proxy(request);
-            }
-        });
-        webView.loadUrl(BASE_URL);
+    private void showError(Throwable t) {
+        Log.e(TAG, "SpeedWebActivity failed", t);
+        ScrollView sv = new ScrollView(this);
+        TextView tv = new TextView(this);
+        tv.setText("流量消耗器加载异常：\n" + Log.getStackTraceString(t));
+        tv.setTextColor(Color.rgb(255, 130, 130));
+        tv.setTextSize(12);
+        tv.setPadding(24, 48, 24, 24);
+        sv.addView(tv);
+        setContentView(sv);
     }
 
     @Override
     public void onBackPressed() {
+        if (webView == null) {
+            super.onBackPressed();
+            return;
+        }
         // 页面已登记返回键回调：由 JS 先关浮层，无浮层时先停泵/停服务再调 exitApp() 回到首页
         webView.evaluateJavascript(
                 "if (window.__mergeBoxBackHandler) { window.__mergeBoxBackHandler(); true } else { false }",
@@ -83,19 +117,24 @@ public class SpeedWebActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        webView.onResume();
+        if (webView != null) webView.onResume();
     }
 
     @Override
     protected void onPause() {
-        webView.onPause();
+        if (webView != null) webView.onPause();
         super.onPause();
     }
 
     @Override
     protected void onDestroy() {
-        webView.removeJavascriptInterface("__MergeBoxNative");
-        webView.destroy();
+        if (webView != null) {
+            try {
+                webView.removeJavascriptInterface("__MergeBoxNative");
+            } catch (Throwable ignored) { }
+            webView.destroy();
+            webView = null;
+        }
         super.onDestroy();
     }
 
@@ -111,34 +150,30 @@ public class SpeedWebActivity extends Activity {
         if (!"http".equals(scheme) && !"https".equals(scheme)) {
             return null;
         }
-        if (LOCAL_HOST.equalsIgnoreCase(url.getHost())) {
-            return assetResponse(url.getPath());
+        if (ASSET_HOST.equalsIgnoreCase(url.getHost()) && assetLoader != null) {
+            return assetResponse(url);
         }
         return httpResponse(request, url);
     }
 
-    private WebResourceResponse assetResponse(String path) {
-        String clean = path == null ? "" : path.replaceFirst("^/+", "");
-        if (clean.isEmpty() || clean.endsWith("/")) clean += "index.html";
-        AssetManager assets = getAssets();
+    /** 官方 WebViewAssetLoader 映射 assets，并在 html 头部注入 Capacitor 兼容层。 */
+    private WebResourceResponse assetResponse(URL url) {
+        WebResourceResponse res = assetLoader.shouldInterceptRequest(url);
+        if (res == null) return errorResponse(404, "Not Found");
+        if (!url.getPath().endsWith(".html")) return res;
         try {
-            byte[] bytes;
-            try (InputStream in = assets.open(clean)) {
-                bytes = readAll(in);
-            }
-            String mime = mimeOf(clean);
-            if ("text/html".equals(mime)) {
-                String html = new String(bytes, "UTF-8");
-                // 在页面任何脚本之前同步注入 Capacitor 兼容层
-                html = html.replace("<head>", "<head><script src=\"/bridge.js\"></script>");
-                bytes = html.getBytes("UTF-8");
-            }
-            Map<String, String> headers = new HashMap<>();
+            InputStream data = res.getData();
+            byte[] bytes = data == null ? new byte[0] : readAll(data);
+            String html = new String(bytes, "UTF-8")
+                    .replace("<head>", "<head><script src=\"bridge.js\"></script>");
+            Map<String, String> headers = res.getResponseHeaders() == null
+                    ? new HashMap<>() : new HashMap<>(res.getResponseHeaders());
             headers.put("Access-Control-Allow-Origin", "*");
-            return new WebResourceResponse(mime, "UTF-8", bytes.length, "OK", headers,
-                    new ByteArrayInputStream(bytes));
+            return new WebResourceResponse("text/html", "UTF-8", 200, "OK", headers,
+                    new ByteArrayInputStream(html.getBytes("UTF-8")));
         } catch (IOException e) {
-            return errorResponse(404, "Not Found");
+            Log.w(TAG, "asset read failed: " + url, e);
+            return errorResponse(500, "Read Failed");
         }
     }
 
@@ -185,7 +220,7 @@ public class SpeedWebActivity extends Activity {
 
             String contentType = conn.getContentType();
             String mime = "application/octet-stream";
-            String encoding = null;
+            String encoding = "UTF-8";
             if (contentType != null && !contentType.isEmpty()) {
                 String[] parts = contentType.split(";");
                 mime = parts[0].trim();
@@ -193,6 +228,7 @@ public class SpeedWebActivity extends Activity {
                     String p = parts[i].trim();
                     if (p.regionMatches(true, 0, "charset=", 0, 8)) {
                         encoding = p.substring(8).replace("\"", "").trim();
+                        if (encoding.isEmpty()) encoding = "UTF-8";
                     }
                 }
             }
@@ -217,17 +253,5 @@ public class SpeedWebActivity extends Activity {
         int n;
         while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
         return out.toByteArray();
-    }
-
-    private static String mimeOf(String path) {
-        String p = path.toLowerCase();
-        if (p.endsWith(".html")) return "text/html";
-        if (p.endsWith(".css")) return "text/css";
-        if (p.endsWith(".js")) return "application/javascript";
-        if (p.endsWith(".json")) return "application/json";
-        if (p.endsWith(".svg")) return "image/svg+xml";
-        if (p.endsWith(".png")) return "image/png";
-        if (p.endsWith(".ico")) return "image/x-icon";
-        return "application/octet-stream";
     }
 }

@@ -21,7 +21,8 @@ import java.io.File
  */
 data class UpdateState(
     val checking: Boolean = false,
-    val latest: String = "",        // 非空 = 有新版本，驱动标题旁小绿点
+    val checkingManual: Boolean = false, // 仅手动刷新时显示「正在检查更新…」提示
+    val latest: String = "",         // 非空 = 有新版本，驱动标题旁小绿点
     val dialog: Boolean = false,    // 是否展示新版本/下载弹框
     val progress: Int = -1,
     val message: String? = null,
@@ -48,7 +49,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
 
     fun checkUpdate(silent: Boolean = false) {
         if (_state.value.checking) return
-        _state.update { it.copy(checking = true) }
+        _state.update { it.copy(checking = true, checkingManual = !silent) }
 
         viewModelScope.launch {
             val latest = UpdateChecker.check()
@@ -60,6 +61,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
                     _state.update {
                         it.copy(
                             checking = false,
+                            checkingManual = false,
                             latest = "",
                             dialog = false,
                             message = if (silent) null else "检查更新失败，检查网络后重试",
@@ -71,6 +73,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
                     _state.update {
                         it.copy(
                             checking = false,
+                            checkingManual = false,
                             latest = "",
                             dialog = false,
                             message = if (silent) null else "已是最新版本 v${BuildConfig.VERSION_NAME}",
@@ -82,6 +85,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
                     _state.update {
                         it.copy(
                             checking = false,
+                            checkingManual = false,
                             latest = latest.versionName,
                             dialog = !silent,
                             progress = -1,

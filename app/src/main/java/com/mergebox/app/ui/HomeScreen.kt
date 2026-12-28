@@ -163,9 +163,9 @@ fun HomeScreen(
         }
     }
 
-    // 更新检查的瞬时提示不依赖 Snackbar（预览层可能盖住）
-    LaunchedEffect(updateState.checking) {
-        if (updateState.checking) {
+    // 仅手动刷新时提示；冷启动静默检查不弹任何文字提示
+    LaunchedEffect(updateState.checkingManual) {
+        if (updateState.checkingManual) {
             Toast.makeText(context, "正在检查更新…", Toast.LENGTH_SHORT).show()
         }
     }

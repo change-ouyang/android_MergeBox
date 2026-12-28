@@ -1,18 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- MergeBox 聚合图标：盒子 + 四色模块阵列（可扩展更多模块） -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+
+    <path android:fillColor="#0E1116" android:pathData="M0,0h108v108h-108z" />
+
+    <!-- 聚合盒轮廓 -->
     <path
-        android:fillColor="#0E1116"
-        android:pathData="M0,0h108v108h-108z" />
+        android:fillColor="#00000000"
+        android:strokeColor="#7CC0FF"
+        android:strokeWidth="4.5"
+        android:pathData="M32,20 H76 A12,12 0 0 1 88,32 V76 A12,12 0 0 1 76,88 H32 A12,12 0 0 1 20,76 V32 A12,12 0 0 1 32,20 Z" />
+
+    <!-- 已接入模块 1 -->
     <path
-        android:fillColor="#4A9EFF"
-        android:pathData="M26,32 L82,32 L82,76 L26,76 Z" />
+        android:fillColor="#7CC0FF"
+        android:pathData="M34,29 H46 A5,5 0 0 1 51,34 V46 A5,5 0 0 1 46,51 H34 A5,5 0 0 1 29,46 V34 A5,5 0 0 1 34,29 Z" />
+
+    <!-- 已接入模块 2 -->
     <path
-        android:fillColor="#0E1116"
-        android:pathData="M32,70 L48,50 L58,62 L66,55 L76,70 Z" />
+        android:fillColor="#4ADE80"
+        android:pathData="M62,29 H74 A5,5 0 0 1 79,34 V46 A5,5 0 0 1 74,51 H62 A5,5 0 0 1 57,46 V34 A5,5 0 0 1 62,29 Z" />
+
+    <!-- 模块 3 -->
     <path
-        android:fillColor="#0E1116"
-        android:pathData="M70,40 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+        android:fillColor="#FFC266"
+        android:pathData="M34,57 H46 A5,5 0 0 1 51,62 V74 A5,5 0 0 1 46,79 H34 A5,5 0 0 1 29,74 V62 A5,5 0 0 1 34,57 Z" />
+    <!-- 模块 4 -->
+    <path
+        android:fillColor="#C792FF"
+        android:pathData="M62,57 H74 A5,5 0 0 1 79,62 V74 A5,5 0 0 1 74,79 H62 A5,5 0 0 1 57,74 V62 A5,5 0 0 1 62,57 Z" />
 </vector>
