@@ -62,9 +62,8 @@ object UpdateChecker {
             val tag = json.optString("tag_name").trim()
             if (tag.isEmpty()) return@use null
 
-            val versionCode = tag.substringAfterLast('.')
-                .filter { it.isDigit() }
-                .toIntOrNull() ?: return@use null
+            val versionName = tag.removePrefix("v")
+            val versionCode = versionCodeOf(versionName) ?: return@use null
 
             val assets = json.optJSONArray("assets") ?: return@use null
             var apkUrl = ""
@@ -80,9 +79,20 @@ object UpdateChecker {
             }
             if (apkUrl.isBlank()) return@use null
 
-            Latest(versionCode, tag.removePrefix("v"), apkUrl, size)
+            Latest(versionCode, versionName, apkUrl, size)
         }
     }.getOrNull()
+
+    /** 与 tools/next_version.py 一致的三段 versionCode：major*10000 + minor*100 + patch */
+    internal fun versionCodeOf(version: String): Int? {
+        val m = Regex("""^(\d+)\.(\d+)\.(\d+)$""")
+            .matchEntire(version.trim().removePrefix("v")) ?: return null
+        val major = m.groupValues[1].toIntOrNull() ?: return null
+        val minor = m.groupValues[2].toIntOrNull() ?: return null
+        val patch = m.groupValues[3].toIntOrNull() ?: return null
+        if (major > 99 || minor > 99 || patch > 99) return null
+        return major * 10000 + minor * 100 + patch
+    }
 
     /** API 不通时的兜底：读仓库里 CI 生成的 version.json（可直连或走镜像） */
     private fun checkViaVersionJson(): Latest? {
