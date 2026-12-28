@@ -3,6 +3,7 @@ package com.mergebox.app.speed;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
 import android.webkit.WebResourceRequest;
@@ -151,16 +152,17 @@ public class SpeedWebActivity extends Activity {
             return null;
         }
         if (ASSET_HOST.equalsIgnoreCase(url.getHost()) && assetLoader != null) {
-            return assetResponse(url);
+            return assetResponse(request);
         }
         return httpResponse(request, url);
     }
 
     /** 官方 WebViewAssetLoader 映射 assets，并在 html 头部注入 Capacitor 兼容层。 */
-    private WebResourceResponse assetResponse(URL url) {
-        WebResourceResponse res = assetLoader.shouldInterceptRequest(url);
+    private WebResourceResponse assetResponse(WebResourceRequest request) {
+        Uri uri = request.getUrl();
+        WebResourceResponse res = assetLoader.shouldInterceptRequest(uri);
         if (res == null) return errorResponse(404, "Not Found");
-        if (!url.getPath().endsWith(".html")) return res;
+        if (uri.getPath() == null || !uri.getPath().endsWith(".html")) return res;
         try {
             InputStream data = res.getData();
             byte[] bytes = data == null ? new byte[0] : readAll(data);
@@ -172,7 +174,7 @@ public class SpeedWebActivity extends Activity {
             return new WebResourceResponse("text/html", "UTF-8", 200, "OK", headers,
                     new ByteArrayInputStream(html.getBytes("UTF-8")));
         } catch (IOException e) {
-            Log.w(TAG, "asset read failed: " + url, e);
+            Log.w(TAG, "asset read failed: " + uri, e);
             return errorResponse(500, "Read Failed");
         }
     }
