@@ -442,4 +442,3 @@ object UpdateChecker {
         }
     }.getOrNull()
 }
-(no newline at end of file)
