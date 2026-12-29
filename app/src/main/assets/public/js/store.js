@@ -38,7 +38,7 @@
     K,
     get, set, getJSON, setJSON,
     getThreadNum() { const n = parseInt(get(K.threadNum, "8"), 10); return isNaN(n) ? 8 : Math.max(1, Math.min(32, n)); },
-    getKeepBg() { return get(K.keepBg, "false") === "true"; },
+    getKeepBg() { return get(K.keepBg, "true") === "true"; },
     getAutoStart() { return get(K.autoStart, "false") === "true"; },
     getMaxUse() { return parseInt(get(K.maxUse, "0"), 10) || 0; },
     getMaxSpeed() { return parseInt(get(K.maxSpeed, "0"), 10) || 0; },

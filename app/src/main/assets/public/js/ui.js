@@ -145,21 +145,9 @@
     engine.setThreads(n);
   });
 
-  // ---------- 主题切换（铭牌栏对比度图标：亮色 ↔ 暗色，默认亮色） ----------
-  // 切换只换配色、不弹任何提示（底部 toast 对这个操作纯属打扰）
-  function currentTheme() { return Store.get(Store.K.theme, "dark") === "light" ? "light" : "dark"; }
-  function applyTheme(t) {
-    document.documentElement.dataset.theme = t;
-    document.documentElement.style.colorScheme = t;
-  }
-  applyTheme(currentTheme());
-  if ($("btnTheme")) {
-    $("btnTheme").addEventListener("click", () => {
-      const next = currentTheme() === "light" ? "dark" : "light";
-      Store.set(Store.K.theme, next);
-      applyTheme(next);
-    });
-  }
+  // 固定暗色冰蓝主题（与 MergeBox 全局一致）
+  document.documentElement.dataset.theme = "dark";
+  document.documentElement.style.colorScheme = "dark";
 
   // ---------- 铭牌紧凑模式：系统字体档位放大文字时防止标题换行 ----------
   // 顶栏里按钮宽度固定、文字随系统字体档位（WebView textZoom）放大，会挤占
@@ -758,22 +746,40 @@
   // 启动时就预请求通知权限（Android 13+ 运行时授权）：别等用户点「开始」时才弹系统对话框打断操作
   window.SpeedNative.prepPermissions();
 
-  // 页面是「被系统回收后重载」时（不是正常前后台切换），上一轮的一切都已失效：
-  // 必须清掉原生泵授权并把前台服务停掉，否则原生泵会在无人看管的情况下一直消耗流量。
-  // 顺序很关键：放在 autoStart 之前，自动运行重新开测时会由 syncBgService() 重新授权。
-  window.SpeedNative.disarmPump().then(absorbPumpBytes);
-  window.SpeedNative.bgDisable();
-
-  // 自动运行
-  if (Store.getAutoStart()) {
-    setTimeout(() => {
-      if (currentNode && !engine.running) {
-        engine.start(currentNode.value, Store.getThreadNum());
+  // 进入页面时检查是否从「点 ← 回首页后台继续跑」的状态重新回来：
+  // 是 → 接回累计字节并无缝恢复运行；否（首次进入 / 系统回收重载）→ 停掉遗留授权并按自动运行设置处理。
+  (async function initBackgroundState() {
+    try {
+      const st = await window.SpeedNative.pumpStats();
+      if (st && st.detached && st.running) {
+        await window.SpeedNative.clearDetached();
+        const drained = await window.SpeedNative.pumpStop();
+        engine.totalBytes = (Number(st.baseBytes) || 0) + (drained || 0);
+        engine.sessionBytes = engine.totalBytes;
+        engine.resetRateWindow();
+        if (currentNode) {
+          engine.start(currentNode.value, Store.getThreadNum());
+        }
         refreshPlayUI();
+        renderMetrics(engine);
         syncBgService();
+        return;
       }
-    }, 600);
-  }
+    } catch (e) {}
+
+    window.SpeedNative.disarmPump().then(absorbPumpBytes);
+    window.SpeedNative.bgDisable();
+
+    if (Store.getAutoStart()) {
+      setTimeout(() => {
+        if (currentNode && !engine.running) {
+          engine.start(currentNode.value, Store.getThreadNum());
+          refreshPlayUI();
+          syncBgService();
+        }
+      }, 600);
+    }
+  })();
 
   // ---- 原生后台泵：切后台/息屏后 WebView 的 JS 会被系统冻结（真机实测：页面未重载但数字停住），
   //      只有前台服务的原生线程还能继续消耗流量。两条触发路径最终都汇到 maintainNativePump() 清算字节：
@@ -902,9 +908,40 @@
   }
   window.SpeedNative.onBack(async () => {
     if (closeTopLayer()) return;    // 有关闭动作：拦截返回
-    await shutdownBeforeExit();     // 无浮层：先停测试/后台泵/前台服务，再退出
+    await shutdownBeforeExit();     // 系统返回键：先停测试/后台泵/前台服务，再退出
     window.SpeedNative.exitApp();
   });
+
+  // 左上角 ← 返回按钮：正在运行且开启「后台运行」时交棒原生后台泵继续跑，直接回首页；
+  // 否则按正常退出收尾。
+  window.__mergeBoxHomeBack = async () => {
+    if (closeTopLayer()) return;
+    if (engine.running && Store.getKeepBg() && window.SpeedNative.isNative()) {
+      try {
+        const bg = await window.SpeedNative.bgEnable();
+        if (bg && bg.ok) {
+          if (nativeLane) {
+            const drained = await window.SpeedNative.pumpDrain();
+            if (drained > 0) engine.absorb(drained);
+          }
+          const url = engine.url;
+          const threads = engine.threads;
+          const limitBps = engine.speedLimit;
+          const budgetBytes = engine.maxUse > 0 ? Math.max(0, engine.maxUse - engine.sessionBytes) : 0;
+          const alreadyBytes = engine.totalBytes;
+          nativeLane = false;
+          if (laneTimer) { clearTimeout(laneTimer); laneTimer = null; }
+          engine.stop();
+          const detached = await window.SpeedNative.detachToHome(url, threads, {
+            limitBps, budgetBytes, alreadyBytes
+          });
+          if (detached) return;
+        }
+      } catch (e) {}
+    }
+    await shutdownBeforeExit();
+    window.SpeedNative.exitApp();
+  };
 
   // 防双击缩放（对齐原站）
   let lastTouchEnd = 0;

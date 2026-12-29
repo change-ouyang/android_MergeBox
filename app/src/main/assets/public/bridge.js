@@ -46,7 +46,8 @@
       SpeedService: pluginObj("SpeedService", [
         "resolveMigu", "rejectMigu", "openExternal", "prepPermissions",
         "batteryExempt", "enable", "disable", "pumpStart", "pumpStop",
-        "pumpDrain", "pumpStats", "armPump", "disarmPump"
+        "pumpDrain", "pumpStats", "armPump", "disarmPump",
+        "detachToHome", "clearDetached"
       ]),
       Share: pluginObj("Share", ["share"]),
       App: {

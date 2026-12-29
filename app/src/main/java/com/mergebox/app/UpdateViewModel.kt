@@ -15,14 +15,14 @@ import java.io.File
 /**
  * MergeBox 首页的更新检查与下载。
  *
- * 冷启动静默检查：发现新版只在首页标题旁亮小绿点，不弹框打扰；
+ * 冷启动静默检查：发现新版只在首页标题旁亮小蓝点，不弹框打扰；
  * 点击右上角刷新：弹出新版本对话框（若已知道有新版则立即弹，同时后台复查），
  * 用户确认后下载 APK 并唤起系统安装器。
  */
 data class UpdateState(
     val checking: Boolean = false,
     val checkingManual: Boolean = false, // 仅手动刷新时显示「正在检查更新…」提示
-    val latest: String = "",         // 非空 = 有新版本，驱动标题旁小绿点
+    val latest: String = "",         // 非空 = 有新版本，驱动标题旁小蓝点
     val dialog: Boolean = false,    // 是否展示新版本/下载弹框
     val progress: Int = -1,
     val message: String? = null,
@@ -126,7 +126,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** 关闭弹框但保留小绿点，随时还能点刷新再看。 */
+    /** 关闭弹框但保留小蓝点，随时还能点刷新再看。 */
     fun dismissUpdate() {
         _state.update { it.copy(dialog = false, progress = -1) }
     }

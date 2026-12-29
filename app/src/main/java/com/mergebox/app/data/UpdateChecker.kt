@@ -16,11 +16,11 @@ import java.util.concurrent.atomic.AtomicLong
 /**
  * App 内检查更新 + 高速下载。
  *
- * 针对国内直连 github.com / api.github.com 慢或被限流的问题做了三层优化：
- *   1. 版本检查：API 超时缩短至 6 秒，兜底 version.json 按镜像并发/优先顺序拉取；
- *   2. 下载测速选源：并发用 64KB Range 探测所有镜像真实吞吐，按速度排序并拿总字节数；
- *   3. 4 路分片并发下载：将 APK 拆成 4 段并分发到最快的可用镜像上（单段失败自动切换下一镜像），
- *      不具备 206 能力时自动回退单流下载（带严格读超时，绝不无限挂死）。
+ * 实测 4 MB 持续下载表现后做的三层优化：
+ *   1. 版本检查：API 6 秒超时，兜底 version.json 优先走实测高速镜像；
+ *   2. 下载测速选源：并发用 256 KB Range 测真实持续吞吐（避免 64 KB 首包突发的慢/卡死镜像混入）；
+ *   3. 4 路分片并发下载 + 慢速熔断：单分片若 5 秒内均速低于 20 KB/s 立刻中断并换下一镜像，
+ *      总耗时大幅缩短，绝不卡死在某一个限速代理上。
  */
 object UpdateChecker {
 
@@ -31,34 +31,36 @@ object UpdateChecker {
 
     /**
      * 镜像前缀列表（空串 = 直连 GitHub）。
-     * 按实测可达性与速度排序，下载阶段会再并发测一遍真实吞吐后动态重排。
+     * 基于 4 MB 持续下载实测筛选：移除会读超时的 gh-proxy.com 与持续仅 ~90 KB/s 的 ghproxy.net。
      */
     private val MIRRORS = listOf(
         "https://gh-proxy.org/",
-        "https://gh-proxy.com/",
-        "",
         "https://hk.gh-proxy.com/",
-        "https://ghproxy.net/",
+        "",
+        "https://edgeone.gh-proxy.com/",
+        "https://ghfile.geekertao.top/",
     )
 
     private const val MIN_APK_BYTES = 1_000_000L
-    private const val PROBE_BYTES = 64 * 1024L
+    private const val PROBE_BYTES = 256 * 1024L
     private const val PARALLEL_MIN_BYTES = 2 * 1024 * 1024L
     private const val CHUNK_COUNT = 4
     private const val CHUNK_RETRY_PER_MIRROR = 1
+    private const val STALL_CHECK_MS = 5_000L
+    private const val MIN_STALL_BYTES_PER_SEC = 20 * 1024L
 
     private val dlClient: OkHttpClient by lazy {
         Http.client.newBuilder()
-            .connectTimeout(8, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
-            .writeTimeout(15, TimeUnit.SECONDS)
+            .connectTimeout(6, TimeUnit.SECONDS)
+            .readTimeout(8, TimeUnit.SECONDS)
+            .writeTimeout(10, TimeUnit.SECONDS)
             .build()
     }
 
     private val probeClient: OkHttpClient by lazy {
         Http.client.newBuilder()
             .connectTimeout(4, TimeUnit.SECONDS)
-            .readTimeout(5, TimeUnit.SECONDS)
+            .readTimeout(6, TimeUnit.SECONDS)
             .writeTimeout(5, TimeUnit.SECONDS)
             .build()
     }
@@ -163,7 +165,7 @@ object UpdateChecker {
         return null
     }
 
-    /** 下载 APK：并发测速选源 → 4 路分片并发下载 → 失败自动回退单流 */
+    /** 下载 APK：256KB 并发测速选源 → 4 路分片并发下载（带慢速熔断）→ 失败自动回退单流 */
     suspend fun download(
         url: String,
         dest: File,
@@ -199,7 +201,7 @@ object UpdateChecker {
         false
     }
 
-    /** 用 64KB Range 请求同时测得镜像吞吐与文件总长度 */
+    /** 用 256 KB Range 请求同时测得镜像真实吞吐与文件总长度 */
     private fun probeMirror(mirror: String, url: String): ProbeResult? = runCatching {
         val full = if (mirror.isEmpty()) url else mirror + url
         val startNs = System.nanoTime()
@@ -215,7 +217,6 @@ object UpdateChecker {
         call.execute().use { r ->
             if (!r.isSuccessful) return@use null
             val ct = r.header("Content-Type").orEmpty()
-            // 某些镜像出错时返回 200 HTML 错误页，直接剔除
             if (ct.contains("text/html", ignoreCase = true)) return@use null
 
             val body = r.body ?: return@use null
@@ -235,7 +236,7 @@ object UpdateChecker {
                     read += n
                 }
             }
-            if (read < 1024L) return@use null
+            if (read < 16 * 1024L) return@use null
 
             val elapsedSec = ((System.nanoTime() - startNs).coerceAtLeast(1L)) / 1_000_000_000.0
             val bps = (read / elapsedSec).toLong().coerceAtLeast(1L)
@@ -248,7 +249,7 @@ object UpdateChecker {
         }
     }.getOrNull()
 
-    /** 将文件拆成 CHUNK_COUNT 段并发拉取，每段支持跨镜像重试 */
+    /** 将文件拆成 CHUNK_COUNT 段并发拉取，每段支持慢速熔断与跨镜像重试 */
     private suspend fun downloadChunked(
         url: String,
         dest: File,
@@ -257,8 +258,8 @@ object UpdateChecker {
         onProgress: (Int) -> Unit,
     ): Boolean = coroutineScope {
         val topSpeed = ranked.first().bytesPerSec
-        // 只把速度达到最快镜像 35% 以上的镜像放进并发池，避免慢源拖垮整体
-        val fastPool = ranked.filter { it.bytesPerSec >= (topSpeed * 0.35).toLong() }
+        // 只把速度达到最快镜像 40% 以上的镜像放进并发池，避免慢源拖垮整体
+        val fastPool = ranked.filter { it.bytesPerSec >= (topSpeed * 0.40).toLong() }
             .ifEmpty { ranked.take(1) }
         val fallbackPool = ranked.map { it.mirror }
 
@@ -307,7 +308,6 @@ object UpdateChecker {
                             if (success && partFile.length() == expectedLen) {
                                 ok = true
                             } else {
-                                // 回滚本轮失败的字节计数，避免进度条虚高
                                 if (writtenThisTry > 0L) downloaded.addAndGet(-writtenThisTry)
                                 partFile.delete()
                             }
@@ -320,7 +320,6 @@ object UpdateChecker {
 
             if (!results.all { it }) return@coroutineScope false
 
-            // 顺序合并各分片
             dest.outputStream().buffered(64 * 1024).use { out ->
                 for (idx in 0 until CHUNK_COUNT) {
                     File(tempDir, "part_$idx").inputStream().buffered(64 * 1024).use { input ->
@@ -354,13 +353,14 @@ object UpdateChecker {
             .build()
 
         val call = dlClient.newCall(req)
-        call.timeout().timeout(60, TimeUnit.SECONDS)
+        call.timeout().timeout(35, TimeUnit.SECONDS)
 
         call.execute().use { r ->
             if (r.code != 206) return@use false
             val body = r.body ?: return@use false
             val expected = end - start + 1
             var read = 0L
+            val startedAt = System.currentTimeMillis()
 
             body.byteStream().use { input ->
                 partFile.outputStream().buffered(64 * 1024).use { out ->
@@ -371,6 +371,12 @@ object UpdateChecker {
                         out.write(buf, 0, n)
                         read += n
                         onBytes(n.toLong())
+
+                        // 慢速熔断：超过 5 秒均速仍低于 20 KB/s，主动放弃并换源
+                        val elapsedMs = System.currentTimeMillis() - startedAt
+                        if (elapsedMs >= STALL_CHECK_MS && (read * 1000L / elapsedMs) < MIN_STALL_BYTES_PER_SEC) {
+                            return@use false
+                        }
                     }
                 }
             }
@@ -391,7 +397,7 @@ object UpdateChecker {
             .build()
 
         val call = dlClient.newCall(req)
-        call.timeout().timeout(120, TimeUnit.SECONDS)
+        call.timeout().timeout(90, TimeUnit.SECONDS)
 
         call.execute().use { r ->
             if (!r.isSuccessful) return@use false

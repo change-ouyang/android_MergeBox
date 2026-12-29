@@ -51,8 +51,10 @@
       var btn = document.getElementById("btnBack");
       if (!btn) return;
       btn.addEventListener("click", function () {
-        // App 内走已注册的返回键处理器（先关浮层，再停泵/停服务并带动画返回首页）
-        if (window.__mergeBoxBackHandler) {
+        // 点左上角 ←：运行中且开启「后台运行」时不断开，交棒后台泵直接回首页
+        if (window.__mergeBoxHomeBack) {
+          window.__mergeBoxHomeBack();
+        } else if (window.__mergeBoxBackHandler) {
           window.__mergeBoxBackHandler();
         } else if (window.SpeedNative && window.SpeedNative.exitApp && window.SpeedNative.isNative && window.SpeedNative.isNative()) {
           window.SpeedNative.exitApp();
@@ -135,7 +137,7 @@
         </button>
         <div class="power-side">
           <label class="switch-wrap">
-            <input type="checkbox" id="swKeepBg">
+            <input type="checkbox" id="swKeepBg" checked>
             <span class="switch-ui" aria-hidden="true"></span>
             <span class="switch-name">后台运行</span>
           </label>

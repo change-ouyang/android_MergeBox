@@ -20,6 +20,7 @@ import androidx.webkit.WebViewAssetLoader;
 import com.mergebox.app.R;
 
 import java.io.ByteArrayInputStream;
+import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
@@ -133,7 +134,11 @@ public class SpeedWebActivity extends Activity {
 
     @Override
     protected void onPause() {
-        if (webView != null) webView.onPause();
+        // 正在测速且处于后台授权期时，不立刻 pause WebView，
+        // 让 JS 的 handOffToNative() 顺利完成交棒与停 JS 引擎，避免回调被挂起导致双跑或漏交棒
+        if (webView != null && !SpeedForegroundService.isArmedOrActive()) {
+            webView.onPause();
+        }
         super.onPause();
     }
 
@@ -196,7 +201,8 @@ public class SpeedWebActivity extends Activity {
             conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod(request.getMethod());
             conn.setConnectTimeout(15000);
-            conn.setReadTimeout(0);
+            // 避免半开/挂死连接永久占住 WebView 代理线程
+            conn.setReadTimeout(25000);
             conn.setInstanceFollowRedirects(true);
 
             Map<String, String> reqHeaders = request.getRequestHeaders();
@@ -212,8 +218,23 @@ public class SpeedWebActivity extends Activity {
             conn.setRequestProperty("Accept-Encoding", "identity");
 
             int status = conn.getResponseCode();
-            InputStream body = status >= 400 ? conn.getErrorStream() : conn.getInputStream();
-            if (body == null) body = new ByteArrayInputStream(new byte[0]);
+            InputStream rawBody = status >= 400 ? conn.getErrorStream() : conn.getInputStream();
+            final HttpURLConnection activeConn = conn;
+            InputStream body = rawBody == null
+                    ? new ByteArrayInputStream(new byte[0])
+                    : new FilterInputStream(rawBody) {
+                        @Override
+                        public void close() throws IOException {
+                            try {
+                                super.close();
+                            } finally {
+                                activeConn.disconnect();
+                            }
+                        }
+                    };
+            if (rawBody == null) {
+                conn.disconnect();
+            }
 
             Map<String, String> headers = new HashMap<>();
             Map<String, List<String>> raw = conn.getHeaderFields();

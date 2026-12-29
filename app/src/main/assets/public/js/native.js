@@ -142,16 +142,45 @@
         return isFinite(n) && n > 0 ? n : 0;
       } catch (e) { return 0; }
     },
-    // 查询后台泵状态 {running, bytes}（浏览器预览返回未运行）
+    // 查询后台泵状态 {running, bytes, detached, baseBytes}（浏览器预览返回未运行）
     async pumpStats() {
-      if (!isNative()) return { running: false, bytes: 0 };
+      if (!isNative()) return { running: false, bytes: 0, detached: false, baseBytes: 0 };
       const p = plugin("SpeedService");
-      if (!p || !p.pumpStats) return { running: false, bytes: 0 };
+      if (!p || !p.pumpStats) return { running: false, bytes: 0, detached: false, baseBytes: 0 };
       try {
         const r = await p.pumpStats();
         const n = r && r.bytes != null ? Number(r.bytes) : 0;
-        return { running: !!(r && r.running), bytes: isFinite(n) && n > 0 ? n : 0 };
-      } catch (e) { return { running: false, bytes: 0 }; }
+        const base = r && r.baseBytes != null ? Number(r.baseBytes) : 0;
+        return {
+          running: !!(r && r.running),
+          bytes: isFinite(n) && n > 0 ? n : 0,
+          detached: !!(r && r.detached),
+          baseBytes: isFinite(base) && base > 0 ? base : 0
+        };
+      } catch (e) { return { running: false, bytes: 0, detached: false, baseBytes: 0 }; }
+    },
+    // 点左上角 ← 回首页但保持原生后台泵继续跑
+    async detachToHome(url, threads, opts) {
+      if (!isNative()) return false;
+      const p = plugin("SpeedService");
+      if (!p || !p.detachToHome) return false;
+      const o = opts || {};
+      try {
+        const r = await p.detachToHome({
+          url: String(url || ""),
+          threads: String(Math.max(1, Math.min(32, threads | 0))),
+          limitBps: String(Math.max(0, Math.round(o.limitBps || 0))),
+          budgetBytes: String(Math.max(0, Math.round(o.budgetBytes || 0))),
+          alreadyBytes: String(Math.max(0, Math.round(o.alreadyBytes || 0)))
+        });
+        return !!(r && r.detached);
+      } catch (e) { return false; }
+    },
+    async clearDetached() {
+      if (!isNative()) return false;
+      const p = plugin("SpeedService");
+      if (!p || !p.clearDetached) return false;
+      try { await p.clearDetached(); return true; } catch (e) { return false; }
     },
     // 登记「允许息屏时由原生自动接管」的参数（测试中且开启保持后台运行时）
     async armPump(url, threads, opts) {

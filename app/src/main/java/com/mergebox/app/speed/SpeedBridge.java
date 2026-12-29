@@ -177,6 +177,26 @@ public class SpeedBridge {
                 case "pumpStats": {
                     r.put("running", SpeedForegroundService.isPumpRunning());
                     r.put("bytes", String.valueOf(SpeedForegroundService.pumpBytesNow()));
+                    r.put("detached", SpeedForegroundService.isDetached());
+                    r.put("baseBytes", String.valueOf(SpeedForegroundService.pumpBaseBytesNow()));
+                    return;
+                }
+                case "detachToHome": {
+                    SpeedForegroundService.armPump(
+                            args.optString("url", ""),
+                            (int) parseLong(args.optString("threads"), 4L),
+                            parseLong(args.optString("limitBps"), 0L),
+                            parseLong(args.optString("budgetBytes"), 0L),
+                            parseLong(args.optString("alreadyBytes"), 0L));
+                    boolean ok = SpeedForegroundService.markDetachedFromArmed();
+                    r.put("detached", ok);
+                    if (ok) {
+                        activity.finish();
+                    }
+                    return;
+                }
+                case "clearDetached": {
+                    SpeedForegroundService.clearDetached();
                     return;
                 }
                 case "armPump": {

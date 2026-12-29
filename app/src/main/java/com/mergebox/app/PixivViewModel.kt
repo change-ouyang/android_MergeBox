@@ -164,22 +164,26 @@ class PixivViewModel(app: Application) : AndroidViewModel(app) {
 
         val ctx = getApplication<Application>()
         val ext = snapshot.ext
+        val targetId = snapshot.currentId
         _state.update { it.copy(saving = true, savedCount = 0) }
 
         saveJob = viewModelScope.launch {
             var ok = 0
             snapshot.pages.forEachIndexed { index, page ->
-                val name = "pixiv_${snapshot.currentId}_p${index + 1}_${System.currentTimeMillis()}.$ext"
+                val name = "pixiv_${targetId}_p${index + 1}_${System.currentTimeMillis()}.$ext"
                 val uri = SaveToGallery.save(ctx, page.url, name, mimeOf(ext))
                 if (uri != null) {
                     ok++
-                    _state.update { it.copy(savedCount = ok) }
+                    // 若用户已切换到新作品，不把旧任务的进度写进新界面
+                    _state.update { cur ->
+                        if (cur.currentId == targetId) cur.copy(savedCount = ok) else cur
+                    }
                 }
             }
             _state.update {
                 it.copy(
                     saving = false,
-                    message = if (ok == 0) failureHint() else "已保存 $ok 张到相册 / Pictures/PStation",
+                    message = if (ok == 0) failureHint() else "已保存 $ok 张",
                 )
             }
         }

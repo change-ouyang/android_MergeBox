@@ -10,6 +10,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ServiceInfo;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.IBinder;
 import android.os.PowerManager;
@@ -39,6 +40,7 @@ public class SpeedForegroundService extends Service {
     private static final int READ_BUF = 64 * 1024;
 
     private PowerManager.WakeLock wakeLock;
+    private WifiManager.WifiLock wifiLock;
 
     // ---------------- 后台泵状态（静态：插件与泵线程共用，无需绑定服务） ----------------
     private static final Object PUMP_LOCK = new Object();
@@ -63,6 +65,8 @@ public class SpeedForegroundService extends Service {
     private static volatile long armedBudgetBytes = 0;
     private static volatile long armedBaseBytes = 0;
     private static volatile long armedAt = 0;           // 授权心跳时间戳（超过 60 秒未刷新即失效）
+    private static volatile boolean detachedByUser = false; // 点左上角 ← 回首页且继续后台运行
+    private static volatile boolean pendingDetachedStart = false;
     private BroadcastReceiver screenReceiver = null;
 
     @Override
@@ -91,8 +95,36 @@ public class SpeedForegroundService extends Service {
         if (!wakeLock.isHeld()) {
             wakeLock.acquire();
         }
+        acquireWifiLock();
         registerScreenReceiver();
+        if (pendingDetachedStart) {
+            pendingDetachedStart = false;
+            String url = armedUrl;
+            if (url != null && !pumpRunning) {
+                startPump(url, armedThreads, armedLimitBps, armedBudgetBytes, armedBaseBytes);
+            }
+        }
         return START_STICKY;
+    }
+
+    @SuppressWarnings("deprecation")
+    private void acquireWifiLock() {
+        try {
+            if (wifiLock == null) {
+                WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                if (wm == null) return;
+                int mode = Build.VERSION.SDK_INT >= 29
+                        ? WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+                        : WifiManager.WIFI_MODE_FULL_HIGH_PERF;
+                wifiLock = wm.createWifiLock(mode, "SpeedCheck:wifi");
+                wifiLock.setReferenceCounted(false);
+            }
+            if (!wifiLock.isHeld()) {
+                wifiLock.acquire();
+            }
+        } catch (Throwable ignored) {
+            // 个别 ROM 限制 WifiLock 时不阻断前台服务与蜂窝后台消耗
+        }
     }
 
     /**
@@ -126,6 +158,8 @@ public class SpeedForegroundService extends Service {
 
     @Override
     public void onDestroy() {
+        detachedByUser = false;
+        pendingDetachedStart = false;
         stopWorkers();   // 不领走字节：JS 若还在，下一次清算会入账
         instance = null;
         if (screenReceiver != null) {
@@ -138,12 +172,20 @@ public class SpeedForegroundService extends Service {
         if (wakeLock != null && wakeLock.isHeld()) {
             wakeLock.release();
         }
+        if (wifiLock != null && wifiLock.isHeld()) {
+            try {
+                wifiLock.release();
+            } catch (Throwable ignored) {
+            }
+        }
         super.onDestroy();
     }
 
     /** 用户从最近任务里划掉应用：立刻停泵并停服务（否则原生泵会无人看管地一直消耗流量）。 */
     @Override
     public void onTaskRemoved(Intent rootIntent) {
+        detachedByUser = false;
+        pendingDetachedStart = false;
         stopWorkers();
         stopSelf();
         super.onTaskRemoved(rootIntent);
@@ -299,13 +341,55 @@ public class SpeedForegroundService extends Service {
 
     /** 撤销授权并停掉后台泵，返回尚未被 JS 领走的字节数（调用方必须计入总使用量，否则这批流量会丢账）。 */
     public static long disarmPump() {
+        detachedByUser = false;
+        pendingDetachedStart = false;
         armedUrl = null;
         armedAt = 0;
         return stopPump();
     }
 
+    /** 点左上角 ← 回首页但保持后台消耗：标记 detached 并立即起泵（若服务刚发起启动则挂待起标志）。 */
+    public static boolean markDetachedFromArmed() {
+        String url = armedUrl;
+        if (url == null || url.length() == 0) {
+            return false;
+        }
+        detachedByUser = true;
+        if (pumpRunning) {
+            pumpBaseBytes = Math.max(pumpBaseBytes, armedBaseBytes);
+            return true;
+        }
+        if (instance != null) {
+            pendingDetachedStart = false;
+            return startPump(url, armedThreads, armedLimitBps, armedBudgetBytes, armedBaseBytes);
+        }
+        pendingDetachedStart = true;
+        return true;
+    }
+
+    public static boolean isDetached() {
+        return detachedByUser;
+    }
+
+    public static void clearDetached() {
+        detachedByUser = false;
+    }
+
+    public static long pumpBaseBytesNow() {
+        return pumpBaseBytes;
+    }
+
     public static boolean isPumpRunning() {
         return pumpRunning;
+    }
+
+    /** 服务侧是否正在跑泵或处于新鲜的后台接管授权期（供 Activity.onPause 决定是否暂停 WebView）。 */
+    public static boolean isArmedOrActive() {
+        if (pumpRunning) {
+            return true;
+        }
+        long age = System.currentTimeMillis() - armedAt;
+        return armedUrl != null && age >= 0 && age < 60000;
     }
 
     /** 未被 JS 领走的字节数（供 JS 判断是否需要清算）。 */
