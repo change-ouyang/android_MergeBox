@@ -1,6 +1,5 @@
 package com.mergebox.app.ui
 
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -28,8 +27,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,11 +42,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.ContentPaste
-import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.SaveAlt
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.AlertDialog
@@ -85,7 +79,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -112,7 +105,6 @@ fun HomeScreen(
     val updateState by updateVm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
 
     LaunchedEffect(updateState.message) {
         val msg = updateState.message ?: return@LaunchedEffect
@@ -193,7 +185,7 @@ fun HomeScreen(
         }
     }
 
-    // 更新弹窗挂在首页树上：冷启动自动检查发现新版时亮绿点并展示横幅，
+    // 更新弹窗挂在首页树上：冷启动自动检查发现新版时亮蓝点并展示横幅，
     // 点击刷新或横幅后弹出本对话框，下载完成后由 UpdateViewModel 唤起系统安装器。
     if (updateState.latest.isNotEmpty() && updateState.dialog) {
         UpdateDialog(
@@ -202,13 +194,6 @@ fun HomeScreen(
             onDownload = updateVm::downloadUpdate,
             onDismiss = updateVm::dismissUpdate,
         )
-    }
-
-    // 仅手动刷新时提示；冷启动静默检查不弹任何文字提示
-    LaunchedEffect(updateState.checkingManual) {
-        if (updateState.checkingManual) {
-            Toast.makeText(context, "正在检查更新…", Toast.LENGTH_SHORT).show()
-        }
     }
 }
 
@@ -278,29 +263,19 @@ private fun HomeContent(
                         )
                     }
                 }
-                Spacer(Modifier.height(2.dp))
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                Spacer(Modifier.height(3.dp))
+                Surface(
+                    color = MergeBoxColors.SurfaceElevated,
+                    shape = RoundedCornerShape(6.dp),
+                    border = BorderStroke(1.dp, MergeBoxColors.Hairline),
                 ) {
-                    Surface(
-                        color = MergeBoxColors.SurfaceElevated,
-                        shape = RoundedCornerShape(6.dp),
-                        border = BorderStroke(1.dp, MergeBoxColors.Hairline),
-                    ) {
-                        Text(
-                            text = "v${BuildConfig.VERSION_NAME}",
-                            fontSize = 10.5.sp,
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.Medium,
-                            color = MergeBoxColors.TextSecondary,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                        )
-                    }
                     Text(
-                        text = "双工具聚合台",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MergeBoxColors.TextMuted,
+                        text = "v${BuildConfig.VERSION_NAME}",
+                        fontSize = 10.5.sp,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Medium,
+                        color = MergeBoxColors.TextSecondary,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                     )
                 }
             }
@@ -347,127 +322,39 @@ private fun HomeContent(
             }
         }
 
-        Spacer(Modifier.height(26.dp))
+        Spacer(Modifier.height(28.dp))
 
-        // 区块标题
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = "工具模块",
-                style = MaterialTheme.typography.labelMedium,
-                color = MergeBoxColors.TextSecondary,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Text(
-                text = "02 MODULES",
-                fontSize = 10.5.sp,
-                fontFamily = FontFamily.Monospace,
-                letterSpacing = 1.sp,
-                color = MergeBoxColors.TextMuted,
-            )
-        }
-
-        Spacer(Modifier.height(12.dp))
-
-        // 入口 1：流量消耗器（统一冰蓝）
+        // 入口 1：流量消耗器
         ModuleHeroCard(
-            indexTag = "NET · 01",
             title = "流量消耗器",
-            subtitle = "多线程测速、节点调度与后台流量泵保活",
             icon = Icons.Rounded.Speed,
             accent = MergeBoxColors.Accent,
             glowColor = MergeBoxColors.AccentGlow,
             iconBg = MergeBoxColors.AccentContainer,
-            chips = listOf("16+ 节点", "32 线程", "后台运行"),
             onClick = onOpenSpeed,
         )
 
         Spacer(Modifier.height(14.dp))
 
-        // 入口 2：P站看图（统一冰蓝）
+        // 入口 2：P站看图
         ModuleHeroCard(
-            indexTag = "GALLERY · 02",
             title = "P站看图",
-            subtitle = "作品 ID 与链接解析、多镜像并发探测与原图直存",
             icon = Icons.Rounded.PhotoLibrary,
             accent = MergeBoxColors.Accent,
             glowColor = MergeBoxColors.AccentGlow,
             iconBg = MergeBoxColors.AccentContainer,
-            chips = listOf("多镜像优选", "原图预览", "批量保存"),
             onClick = onOpenPStation,
         )
-
-        Spacer(Modifier.height(20.dp))
-
-        // 能力快捷说明卡
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MergeBoxColors.Chrome,
-            border = BorderStroke(1.dp, MergeBoxColors.Hairline),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                Text(
-                    text = "INTEGRATIONS",
-                    fontSize = 10.sp,
-                    fontFamily = FontFamily.Monospace,
-                    letterSpacing = 1.2.sp,
-                    color = MergeBoxColors.TextMuted,
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    CapabilityItem(
-                        icon = Icons.Rounded.ContentPaste,
-                        label = "剪贴板识别",
-                        modifier = Modifier.weight(1f),
-                    )
-                    CapabilityItem(
-                        icon = Icons.Rounded.Link,
-                        label = "pstation://",
-                        modifier = Modifier.weight(1f),
-                    )
-                    CapabilityItem(
-                        icon = Icons.Rounded.SaveAlt,
-                        label = "相册直存",
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-        }
-
-        Spacer(Modifier.height(24.dp))
-
-        // 底部极简签名
-        Text(
-            text = "MergeBox · com.mergebox.app",
-            fontSize = 11.sp,
-            fontFamily = FontFamily.Monospace,
-            color = MergeBoxColors.TextMuted.copy(alpha = 0.72f),
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-        )
-        Spacer(Modifier.height(6.dp))
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ModuleHeroCard(
-    indexTag: String,
     title: String,
-    subtitle: String,
     icon: ImageVector,
     accent: Color,
     glowColor: Color,
     iconBg: Color,
-    chips: List<String>,
     onClick: () -> Unit,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -508,98 +395,52 @@ private fun ModuleHeroCard(
                 )
             }
 
-            Column(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(18.dp),
+                    .padding(horizontal = 20.dp, vertical = 26.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
+                Box(
+                    modifier = Modifier
+                        .size(52.dp)
+                        .clip(RoundedCornerShape(15.dp))
+                        .background(iconBg)
+                        .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(15.dp)),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(50.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(iconBg)
-                            .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(14.dp)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = null,
-                            tint = accent,
-                            modifier = Modifier.size(25.dp),
-                        )
-                    }
-
-                    Spacer(Modifier.width(12.dp))
-
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            text = indexTag,
-                            fontSize = 10.sp,
-                            fontFamily = FontFamily.Monospace,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = 1.1.sp,
-                            color = accent,
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = title,
-                            fontSize = 19.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MergeBoxColors.TextPrimary,
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(CircleShape)
-                            .background(MergeBoxColors.SurfaceElevated)
-                            .border(1.dp, MergeBoxColors.HairlineStrong, CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.ArrowForward,
-                            contentDescription = "进入$title",
-                            tint = accent,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = accent,
+                        modifier = Modifier.size(26.dp),
+                    )
                 }
 
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.width(16.dp))
 
                 Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontSize = 13.sp,
-                    color = MergeBoxColors.TextSecondary,
+                    text = title,
+                    fontSize = 19.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MergeBoxColors.TextPrimary,
+                    modifier = Modifier.weight(1f),
                 )
 
-                Spacer(Modifier.height(14.dp))
-
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(MergeBoxColors.SurfaceElevated)
+                        .border(1.dp, MergeBoxColors.HairlineStrong, CircleShape),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    chips.forEach { label ->
-                        Surface(
-                            color = MergeBoxColors.Inset,
-                            shape = RoundedCornerShape(8.dp),
-                            border = BorderStroke(1.dp, MergeBoxColors.Hairline),
-                        ) {
-                            Text(
-                                text = label,
-                                fontSize = 11.sp,
-                                color = MergeBoxColors.TextSecondary,
-                                fontWeight = FontWeight.Medium,
-                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
-                            )
-                        }
-                    }
+                    Icon(
+                        imageVector = Icons.Rounded.ArrowForward,
+                        contentDescription = "进入$title",
+                        tint = accent,
+                        modifier = Modifier.size(16.dp),
+                    )
                 }
             }
         }
@@ -637,19 +478,13 @@ private fun UpdateBanner(
                 )
             }
             Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = "发现新版本 v$latestVersion",
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MergeBoxColors.TextPrimary,
-                )
-                Text(
-                    text = "当前 v${BuildConfig.VERSION_NAME} · 点击查看并下载",
-                    fontSize = 11.sp,
-                    color = MergeBoxColors.AccentSoftText,
-                )
-            }
+            Text(
+                text = "发现新版本 v$latestVersion",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = MergeBoxColors.TextPrimary,
+                modifier = Modifier.weight(1f),
+            )
             Icon(
                 imageVector = Icons.Rounded.ChevronRight,
                 contentDescription = null,
@@ -657,37 +492,6 @@ private fun UpdateBanner(
                 modifier = Modifier.size(20.dp),
             )
         }
-    }
-}
-
-@Composable
-private fun CapabilityItem(
-    icon: ImageVector,
-    label: String,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(10.dp))
-            .background(MergeBoxColors.Inset)
-            .border(1.dp, MergeBoxColors.Hairline, RoundedCornerShape(10.dp))
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MergeBoxColors.TextSecondary,
-            modifier = Modifier.size(13.dp),
-        )
-        Spacer(Modifier.width(5.dp))
-        Text(
-            text = label,
-            fontSize = 10.5.sp,
-            color = MergeBoxColors.TextSecondary,
-            maxLines = 1,
-        )
     }
 }
 
@@ -882,18 +686,12 @@ private fun UpdateDialog(
                             trackColor = MergeBoxColors.Inset,
                         )
                         Text(
-                            text = "下载进度 $progress%",
+                            text = "$progress%",
                             fontSize = 12.sp,
                             fontFamily = FontFamily.Monospace,
                             color = MergeBoxColors.TextSecondary,
                         )
                     }
-                } else {
-                    Text(
-                        text = "下载完成后将自动唤起系统安装器覆盖安装，数据与设置不会丢失。",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MergeBoxColors.TextSecondary,
-                    )
                 }
             }
         },

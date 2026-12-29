@@ -1,67 +1,10 @@
 /* ============================================================
    MergeBox · Precision Obsidian — 流量消耗器 TC-1
    与原生 Compose 主题 (Theme.kt) / colors.xml / 新版图标共享同一套色板。
-   全局统一冰蓝主色：暗色 #60a5fa / 亮色 #2563eb。
+   固定暗色冰蓝主色 (#0a0d12 / #141b24 / #60a5fa)。
    ============================================================ */
 
 :root {
-  /* 亮色：清爽石板冰蓝仪表台 */
-  --accent: #2563eb;
-  --accent-deep: #1d4ed8;
-  --accent-soft: rgba(37, 99, 235, 0.11);
-  --accent-ink: #ffffff;
-  --danger: #dc2626;
-  --warn: #d97706;
-
-  --bg: #f1f5f9;
-  --chassis: #ffffff;
-  --panel: #ffffff;
-  --inset: #f4f7fa;
-  --lcd: #eff6ff;
-  --lcd-ink: #1d4ed8;
-  --socket: #e2e8f0;
-  --text: #0f172a;
-  --muted: #475569;
-  --subtle: #64748b;
-  --hairline: #e2e8f0;
-  --hairline-strong: #cbd5e1;
-  --led-green: #2563eb;
-  --shadow: rgba(15, 23, 42, 0.08);
-  --top-glow: rgba(37, 99, 235, 0.08);
-
-  --radius: 12px;
-  --radius-lg: 18px;
-  --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Mono", Consolas, Menlo, monospace;
-}
-
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]) {
-    --accent: #60a5fa;
-    --accent-deep: #60a5fa;
-    --accent-soft: rgba(96, 165, 250, 0.14);
-    --accent-ink: #071b33;
-    --danger: #f87171;
-    --warn: #fbbf24;
-
-    --bg: #0a0d12;
-    --chassis: #0f141c;
-    --panel: #141b24;
-    --inset: #0c1016;
-    --lcd: #0b1117;
-    --lcd-ink: #60a5fa;
-    --socket: #17202b;
-    --text: #eef2f7;
-    --muted: #94a3b8;
-    --subtle: #64748b;
-    --hairline: #242f3d;
-    --hairline-strong: #334155;
-    --led-green: #60a5fa;
-    --shadow: rgba(0, 0, 0, 0.45);
-    --top-glow: rgba(96, 165, 250, 0.13);
-  }
-}
-
-html[data-theme="dark"] {
   --accent: #60a5fa;
   --accent-deep: #60a5fa;
   --accent-soft: rgba(96, 165, 250, 0.14);
@@ -84,6 +27,10 @@ html[data-theme="dark"] {
   --led-green: #60a5fa;
   --shadow: rgba(0, 0, 0, 0.45);
   --top-glow: rgba(96, 165, 250, 0.13);
+
+  --radius: 12px;
+  --radius-lg: 18px;
+  --font-mono: ui-monospace, "JetBrains Mono", "Cascadia Mono", Consolas, Menlo, monospace;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -172,29 +119,6 @@ html { scrollbar-width: none; }
 .nameplate.tight .np-model { overflow: hidden; text-overflow: ellipsis; }
 .nameplate.tight .vents { display: none; }
 
-.np-lamps { display: flex; align-items: center; gap: 6px; flex: none; }
-.lamp {
-  width: 7px; height: 7px; border-radius: 50%;
-  background: var(--socket);
-  border: 1px solid var(--hairline-strong);
-  transition: background 0.25s, box-shadow 0.25s, border-color 0.25s;
-}
-.lamp-pwr {
-  background: var(--led-green);
-  border-color: var(--led-green);
-  opacity: 0.7;
-}
-body.running .lamp-run {
-  background: var(--led-green);
-  border-color: var(--led-green);
-  box-shadow: 0 0 8px var(--led-green);
-  animation: lamp-pulse 1.6s ease-in-out infinite;
-}
-@keyframes lamp-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.45; }
-}
-
 .manual-btn {
   flex: none;
   background: var(--panel);
@@ -216,10 +140,6 @@ body.running .lamp-run {
   justify-content: center;
   color: var(--muted);
 }
-#btnTheme .ic-moon { display: none; }
-#btnTheme .ic-sun { display: block; }
-html[data-theme="light"] #btnTheme .ic-sun { display: none; }
-html[data-theme="light"] #btnTheme .ic-moon { display: block; }
 
 /* 致命错误条 */
 #fatalBar {

@@ -169,7 +169,7 @@
   .hero-card{
     position:relative; overflow:hidden; cursor:pointer;
     background:var(--surface); border:1px solid var(--line); border-radius:22px;
-    padding:18px; margin-bottom:14px; transition:transform .14s ease, border-color .15s ease;
+    padding:24px 20px; margin-bottom:14px; transition:transform .14s ease, border-color .15s ease;
   }
   .hero-card:hover{transform:translateY(-2px); border-color:var(--line-strong)}
   .hero-card:active{transform:scale(.978); border-color:rgba(96,165,250,.48)}
@@ -394,7 +394,7 @@
     </div>
     <div class="brand-meta">
       <h1>Merge<span>Box</span></h1>
-      <div class="brand-sub">PRECISION OBSIDIAN · v1.0.2</div>
+      <div class="brand-sub">PRECISION OBSIDIAN · v1.0.3</div>
     </div>
   </div>
 
@@ -457,8 +457,7 @@
           <div class="home-brand">
             <div class="home-title-row"><span class="home-title">MergeBox</span><span class="dot" id="updateDot"></span></div>
             <div class="home-meta">
-              <span class="ver-pill">v1.0.2</span>
-              <span class="sub-tag">双工具聚合台</span>
+              <span class="ver-pill">v1.0.3</span>
             </div>
           </div>
           <button class="circle-btn" id="refreshBtn" title="检查更新" onclick="refreshUpdate()">
@@ -470,70 +469,39 @@
           <div class="upd-ic">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14zm-1-6h-3V8h-2v5H8l4 4 4-4z"/></svg>
           </div>
-          <div style="flex:1">
-            <strong>发现新版本 v1.1.0</strong>
-            <small>当前 v1.0.2 · 点击查看并下载</small>
-          </div>
+          <strong style="flex:1;font-size:13px">发现新版本 v1.1.0</strong>
           <svg viewBox="0 0 24 24" width="19" height="19" fill="#60A5FA"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
         </div>
 
-        <div class="sec-head">
-          <span>工具模块</span>
-          <b>02 MODULES</b>
-        </div>
+        <div style="height:28px"></div>
 
         <div class="hero-card speed" onclick="show('speed')">
           <div class="hero-top">
             <div class="hero-ic">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zM10.59 15.41a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z"/></svg>
+              <svg viewBox="0 0 24 24" width="25" height="25" fill="currentColor"><path d="M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zM10.59 15.41a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z"/></svg>
             </div>
             <div class="hero-info">
-              <div class="hero-tag">NET · 01</div>
-              <div class="hero-name">流量消耗器</div>
+              <div class="hero-name" style="margin:0">流量消耗器</div>
             </div>
             <div class="hero-arrow">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
             </div>
-          </div>
-          <p class="hero-desc">多线程测速、节点调度与后台流量泵保活</p>
-          <div class="chips">
-            <span class="chip-tag">16+ 节点</span>
-            <span class="chip-tag">32 线程</span>
-            <span class="chip-tag">后台运行</span>
           </div>
         </div>
 
         <div class="hero-card gallery" onclick="show('pstation')">
           <div class="hero-top">
             <div class="hero-ic">
-              <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><path d="M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4l2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z"/></svg>
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4l2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z"/></svg>
             </div>
             <div class="hero-info">
-              <div class="hero-tag">GALLERY · 02</div>
-              <div class="hero-name">P站看图</div>
+              <div class="hero-name" style="margin:0">P站看图</div>
             </div>
             <div class="hero-arrow">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
             </div>
           </div>
-          <p class="hero-desc">作品 ID 与链接解析、多镜像并发探测与原图直存</p>
-          <div class="chips">
-            <span class="chip-tag">多镜像优选</span>
-            <span class="chip-tag">原图预览</span>
-            <span class="chip-tag">批量保存</span>
-          </div>
         </div>
-
-        <div class="integ-card">
-          <div class="cap">INTEGRATIONS</div>
-          <div class="integ-row">
-            <div class="integ-item">剪贴板识别</div>
-            <div class="integ-item">pstation://</div>
-            <div class="integ-item">相册直存</div>
-          </div>
-        </div>
-
-        <div class="home-foot">MergeBox · com.mergebox.app</div>
       </div>
     </div>
 
@@ -545,7 +513,6 @@
         </button>
         <div class="ps-title-wrap">
           <strong>P站看图</strong>
-          <span class="ps-badge">GALLERY</span>
         </div>
         <button class="ps-hist" onclick="toast('历史记录弹窗（原生 Compose 实现）')">
           <span>历史 (3)</span>
@@ -556,7 +523,7 @@
         <div class="ps-card">
           <div class="ps-input">
             <svg viewBox="0 0 24 24" width="17" height="17" fill="#64748B"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
-            <input id="psInput" placeholder="输入作品 ID 或粘贴 pixiv 链接">
+            <input id="psInput" placeholder="作品 ID / 链接">
           </div>
           <div class="ext-row">
             <div class="seg">
@@ -564,18 +531,16 @@
               <button>PNG</button>
               <button>GIF</button>
             </div>
-            <span style="font-size:11px; color:var(--subtle)">原图格式</span>
           </div>
-          <button class="ps-btn" onclick="togglePStationSample(true)">解析并预览</button>
+          <button class="ps-btn" onclick="togglePStationSample(true)">解析</button>
         </div>
 
         <div class="ps-empty" id="psEmpty">
           <div class="ps-empty-ic">
             <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><path d="M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4l2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z"/></svg>
           </div>
-          <h4>输入作品 ID 开始预览</h4>
-          <p>支持纯数字 ID、pixiv 作品链接或剪贴板自动识别<br>点击缩略图可双指缩放并单独保存</p>
-          <div class="recent-label">RECENT</div>
+          <h4>输入作品 ID 开始</h4>
+          <div style="height:14px"></div>
           <div class="recent-chips">
             <button onclick="document.getElementById('psInput').value='82775556'; togglePStationSample(true)">#82775556</button>
             <button onclick="document.getElementById('psInput').value='91204410'">#91204410</button>
@@ -613,11 +578,8 @@
       </div>
 
       <div class="ps-bottom" id="psBottom" style="display:none">
-        <div class="cnt">
-          <small>已解析</small>
-          <strong>6 张原图</strong>
-        </div>
-        <button class="ps-save-btn" onclick="toast('已批量保存到相册（预览模拟）')">全部保存到相册</button>
+        <strong style="font-family:var(--mono);font-size:14px">6 张</strong>
+        <button class="ps-save-btn" onclick="toast('已批量保存到相册（预览模拟）')">全部保存</button>
       </div>
 
       <div class="ps-preview" id="psPreview">
@@ -646,14 +608,13 @@
       <div class="dlg">
         <h3 id="dlgTitle">发现新版本</h3>
         <div class="ver-cmp">
-          <span>v1.0.2</span>
+          <span>v1.0.3</span>
           <span style="background:none;border:0;padding:0;color:var(--subtle)">→</span>
           <span class="new">v1.1.0</span>
         </div>
-        <p id="dlgText">下载完成后将自动唤起系统安装器覆盖安装，数据与设置不会丢失。</p>
         <div class="progress" id="dlgProgress" style="display:none">
           <div class="track"><div class="fill" id="dlgFill"></div></div>
-          <div class="pct" id="dlgPct">下载进度 0%</div>
+          <div class="pct" id="dlgPct">0%</div>
         </div>
         <div class="actions" id="dlgActions">
           <button class="btn" onclick="dismissUpdate()">以后再说</button>
@@ -748,7 +709,6 @@
     document.getElementById('updateBanner').classList.add('on');
     document.getElementById('refreshBtn').classList.add('has-upd');
     document.getElementById('dlgTitle').textContent = '发现新版本';
-    document.getElementById('dlgText').textContent = '下载完成后将自动唤起系统安装器覆盖安装，数据与设置不会丢失。';
     document.getElementById('dlgProgress').style.display = 'none';
     document.getElementById('dlgActions').style.display = 'flex';
     document.getElementById('updateOverlay').classList.add('on');
@@ -759,13 +719,12 @@
   function downloadUpdate() {
     document.getElementById('dlgActions').style.display = 'none';
     document.getElementById('dlgTitle').textContent = '正在下载更新';
-    document.getElementById('dlgText').textContent = '';
     document.getElementById('dlgProgress').style.display = 'block';
     let pct = 0;
     const timer = setInterval(() => {
       pct = Math.min(100, pct + 10);
       document.getElementById('dlgFill').style.width = pct + '%';
-      document.getElementById('dlgPct').textContent = '下载进度 ' + pct + '%';
+      document.getElementById('dlgPct').textContent = pct + '%';
       if (pct >= 100) {
         clearInterval(timer);
         setTimeout(() => {

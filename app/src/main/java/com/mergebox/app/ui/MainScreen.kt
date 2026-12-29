@@ -49,7 +49,6 @@ import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.History
-import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Search
@@ -87,7 +86,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -247,35 +245,6 @@ fun MainScreenContent(
                     }
                 }
 
-                // 元信息拿不到时给一句明确说明
-                if (state.illust == null && state.pages.isNotEmpty()) {
-                    Spacer(Modifier.height(10.dp))
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = MergeBoxColors.Chrome,
-                        border = BorderStroke(1.dp, MergeBoxColors.Hairline),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Info,
-                                contentDescription = null,
-                                tint = MergeBoxColors.TextMuted,
-                                modifier = Modifier.size(14.dp),
-                            )
-                            Spacer(Modifier.width(7.dp))
-                            Text(
-                                text = "标题 / 作者 / 标签需要访问 pixiv.net，当前网络不影响看图与下载",
-                                fontSize = 11.5.sp,
-                                color = MergeBoxColors.TextSecondary,
-                            )
-                        }
-                    }
-                }
-
                 Spacer(Modifier.height(12.dp))
                 Body(state, actions, onOpenPreview)
             }
@@ -361,33 +330,14 @@ private fun TopHeader(
                     Spacer(Modifier.width(12.dp))
                 }
 
-                Column(Modifier.weight(1f)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            text = "P站看图",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MergeBoxColors.TextPrimary,
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Surface(
-                            color = Color(0xFF10243C),
-                            shape = RoundedCornerShape(5.dp),
-                            border = BorderStroke(1.dp, MergeBoxColors.Accent.copy(alpha = 0.35f)),
-                        ) {
-                            Text(
-                                text = "GALLERY",
-                                fontSize = 9.sp,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.SemiBold,
-                                letterSpacing = 0.9.sp,
-                                color = MergeBoxColors.Accent,
-                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp),
-                            )
-                        }
-                    }
-                }
+                Text(
+                    text = "P站看图",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MergeBoxColors.TextPrimary,
+                    modifier = Modifier.weight(1f),
+                )
 
                 Surface(
                     onClick = onOpenHistory,
@@ -450,7 +400,7 @@ private fun InputCard(
                 shape = RoundedCornerShape(12.dp),
                 placeholder = {
                     Text(
-                        text = "输入作品 ID 或粘贴 pixiv 链接",
+                        text = "作品 ID / 链接",
                         fontSize = 13.5.sp,
                         color = MergeBoxColors.TextMuted,
                     )
@@ -486,59 +436,47 @@ private fun InputCard(
                 ),
             )
 
-            // 扩展名分段胶囊 + 主解析按钮同行/紧凑排布
+            // 扩展名分段胶囊
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(MergeBoxColors.Inset)
+                    .border(1.dp, MergeBoxColors.Hairline, RoundedCornerShape(10.dp))
+                    .padding(3.dp),
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
             ) {
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(MergeBoxColors.Inset)
-                        .border(1.dp, MergeBoxColors.Hairline, RoundedCornerShape(10.dp))
-                        .padding(3.dp),
-                    horizontalArrangement = Arrangement.spacedBy(3.dp),
-                ) {
-                    EXTS.forEach { ext ->
-                        val selected = state.ext == ext
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(7.dp))
-                                .background(
-                                    if (selected) Color(0xFF132D49) else Color.Transparent,
-                                )
-                                .then(
-                                    if (selected) {
-                                        Modifier.border(
-                                            1.dp,
-                                            MergeBoxColors.Accent.copy(alpha = 0.45f),
-                                            RoundedCornerShape(7.dp),
-                                        )
-                                    } else {
-                                        Modifier
-                                    },
-                                )
-                                .clickable(enabled = !state.saving) { onExt(ext) }
-                                .padding(horizontal = 12.dp, vertical = 6.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = ext.uppercase(),
-                                fontSize = 11.sp,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                color = if (selected) MergeBoxColors.Accent else MergeBoxColors.TextSecondary,
+                EXTS.forEach { ext ->
+                    val selected = state.ext == ext
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(7.dp))
+                            .background(
+                                if (selected) Color(0xFF132D49) else Color.Transparent,
                             )
-                        }
+                            .then(
+                                if (selected) {
+                                    Modifier.border(
+                                        1.dp,
+                                        MergeBoxColors.Accent.copy(alpha = 0.45f),
+                                        RoundedCornerShape(7.dp),
+                                    )
+                                } else {
+                                    Modifier
+                                },
+                            )
+                            .clickable(enabled = !state.saving) { onExt(ext) }
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = ext.uppercase(),
+                            fontSize = 11.sp,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            color = if (selected) MergeBoxColors.Accent else MergeBoxColors.TextSecondary,
+                        )
                     }
                 }
-
-                Text(
-                    text = "原图格式",
-                    fontSize = 11.sp,
-                    color = MergeBoxColors.TextMuted,
-                )
             }
 
             Button(
@@ -562,9 +500,9 @@ private fun InputCard(
                         color = MergeBoxColors.AccentDeep,
                     )
                     Spacer(Modifier.width(8.dp))
-                    Text("正在解析镜像源…", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("解析中…", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 } else {
-                    Text("解析并预览", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("解析", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 }
             }
         }
@@ -800,7 +738,7 @@ private fun EmptyState(
                     )
                     Spacer(Modifier.width(12.dp))
                     Text(
-                        text = "正在并发探测可用镜像…",
+                        text = "解析中…",
                         color = MergeBoxColors.TextSecondary,
                         fontSize = 13.sp,
                     )
@@ -840,29 +778,14 @@ private fun EmptyState(
                     }
                     Spacer(Modifier.height(14.dp))
                     Text(
-                        text = "输入作品 ID 开始预览",
+                        text = "输入作品 ID 开始",
                         style = MaterialTheme.typography.titleMedium,
-                        fontSize = 15.5.sp,
+                        fontSize = 15.sp,
                         color = MergeBoxColors.TextPrimary,
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = "支持纯数字 ID、pixiv 作品链接或剪贴板自动识别\n点击缩略图可双指缩放并单独保存",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MergeBoxColors.TextMuted,
-                        textAlign = TextAlign.Center,
                     )
 
                     if (state.history.isNotEmpty()) {
-                        Spacer(Modifier.height(18.dp))
-                        Text(
-                            text = "RECENT",
-                            fontSize = 10.sp,
-                            fontFamily = FontFamily.Monospace,
-                            letterSpacing = 1.2.sp,
-                            color = MergeBoxColors.TextMuted,
-                        )
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(16.dp))
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -1019,20 +942,13 @@ private fun BottomBar(state: UiState, onSaveAll: () -> Unit) {
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Column {
-                    Text(
-                        text = if (state.saving) "正在保存" else "已解析",
-                        fontSize = 10.5.sp,
-                        color = MergeBoxColors.TextMuted,
-                    )
-                    Text(
-                        text = if (state.saving) "${state.savedCount} / ${state.pages.size}" else "${state.pages.size} 张原图",
-                        fontSize = 14.sp,
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.Bold,
-                        color = MergeBoxColors.TextPrimary,
-                    )
-                }
+                Text(
+                    text = if (state.saving) "${state.savedCount} / ${state.pages.size}" else "${state.pages.size} 张",
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold,
+                    color = MergeBoxColors.TextPrimary,
+                )
 
                 Button(
                     onClick = onSaveAll,
@@ -1062,7 +978,7 @@ private fun BottomBar(state: UiState, onSaveAll: () -> Unit) {
                             modifier = Modifier.size(17.dp),
                         )
                         Spacer(Modifier.width(6.dp))
-                        Text("全部保存到相册", fontWeight = FontWeight.Bold)
+                        Text("全部保存", fontWeight = FontWeight.Bold)
                     }
                 }
             }
