@@ -43,13 +43,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.PhotoLibrary
-import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -176,8 +174,7 @@ fun HomeScreen(
                     HomeContent(
                         onOpenPStation = { onShowPStation(true) },
                         onOpenSpeed = onOpenSpeed,
-                        onCheckUpdate = updateVm::onRefresh,
-                        checking = updateState.checking,
+                        onOpenUpdate = updateVm::openDialog,
                         latestVersion = updateState.latest,
                     )
                 }
@@ -185,8 +182,8 @@ fun HomeScreen(
         }
     }
 
-    // 更新弹窗挂在首页树上：冷启动自动检查发现新版时亮蓝点并展示横幅，
-    // 点击刷新或横幅后弹出本对话框，下载完成后由 UpdateViewModel 唤起系统安装器。
+    // 更新弹窗挂在首页树上：冷启动静默检查发现新版时展示顶部横幅，
+    // 点击横幅弹出本对话框，下载完成后由 UpdateViewModel 唤起系统安装器。
     if (updateState.latest.isNotEmpty() && updateState.dialog) {
         UpdateDialog(
             latestVersion = updateState.latest,
@@ -225,8 +222,7 @@ private fun AmbientBackdrop(modifier: Modifier = Modifier) {
 private fun HomeContent(
     onOpenPStation: () -> Unit,
     onOpenSpeed: () -> Unit,
-    onCheckUpdate: () -> Unit,
-    checking: Boolean,
+    onOpenUpdate: () -> Unit,
     latestVersion: String,
 ) {
     val hasUpdate = latestVersion.isNotEmpty()
@@ -237,7 +233,7 @@ private fun HomeContent(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 18.dp),
     ) {
-        // 顶栏：新版几何 Logo + 品牌名 + 版本胶囊 + 检查更新按钮
+        // 顶栏：Logo + 品牌名 + 版本胶囊
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -245,24 +241,13 @@ private fun HomeContent(
             MergeBoxMark(modifier = Modifier.size(44.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "MergeBox",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontSize = 22.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = MergeBoxColors.TextPrimary,
-                    )
-                    if (hasUpdate) {
-                        Spacer(Modifier.width(8.dp))
-                        Box(
-                            Modifier
-                                .size(8.dp)
-                                .clip(CircleShape)
-                                .background(MergeBoxColors.Accent),
-                        )
-                    }
-                }
+                Text(
+                    text = "MergeBox",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MergeBoxColors.TextPrimary,
+                )
                 Spacer(Modifier.height(3.dp))
                 Surface(
                     color = MergeBoxColors.SurfaceElevated,
@@ -279,35 +264,9 @@ private fun HomeContent(
                     )
                 }
             }
-
-            Surface(
-                onClick = onCheckUpdate,
-                enabled = !checking,
-                shape = CircleShape,
-                color = MergeBoxColors.Surface,
-                border = BorderStroke(1.dp, if (hasUpdate) MergeBoxColors.Accent.copy(alpha = 0.55f) else MergeBoxColors.Hairline),
-                modifier = Modifier.size(42.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    if (checking) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(18.dp),
-                            strokeWidth = 2.dp,
-                            color = MergeBoxColors.Accent,
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Rounded.Refresh,
-                            contentDescription = "检查更新",
-                            tint = if (hasUpdate) MergeBoxColors.Accent else MergeBoxColors.TextPrimary,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                }
-            }
         }
 
-        // 有新版时展示可点击的轻量更新提示条
+        // 有新版时展示可点击的更新横幅
         AnimatedVisibility(
             visible = hasUpdate,
             enter = fadeIn() + expandVertically(),
@@ -317,7 +276,7 @@ private fun HomeContent(
                 Spacer(Modifier.height(16.dp))
                 UpdateBanner(
                     latestVersion = latestVersion,
-                    onClick = onCheckUpdate,
+                    onClick = onOpenUpdate,
                 )
             }
         }

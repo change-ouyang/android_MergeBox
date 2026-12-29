@@ -455,14 +455,11 @@
             </svg>
           </div>
           <div class="home-brand">
-            <div class="home-title-row"><span class="home-title">MergeBox</span><span class="dot" id="updateDot"></span></div>
+            <div class="home-title-row"><span class="home-title">MergeBox</span></div>
             <div class="home-meta">
-              <span class="ver-pill">v1.0.3</span>
+              <span class="ver-pill">v1.0.6</span>
             </div>
           </div>
-          <button class="circle-btn" id="refreshBtn" title="检查更新" onclick="refreshUpdate()">
-            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
-          </button>
         </div>
 
         <div class="upd-banner" id="updateBanner" onclick="refreshUpdate()">
@@ -705,9 +702,7 @@
 
   function refreshUpdate() {
     show('home');
-    document.getElementById('updateDot').classList.add('on');
     document.getElementById('updateBanner').classList.add('on');
-    document.getElementById('refreshBtn').classList.add('has-upd');
     document.getElementById('dlgTitle').textContent = '发现新版本';
     document.getElementById('dlgProgress').style.display = 'none';
     document.getElementById('dlgActions').style.display = 'flex';
@@ -729,9 +724,7 @@
         clearInterval(timer);
         setTimeout(() => {
           dismissUpdate();
-          document.getElementById('updateDot').classList.remove('on');
           document.getElementById('updateBanner').classList.remove('on');
-          document.getElementById('refreshBtn').classList.remove('has-upd');
           toast('已唤起系统安装器（预览模拟）');
         }, 320);
       }

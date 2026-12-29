@@ -7,7 +7,7 @@
 | 流量消耗器 | 多线程测速与流量消耗、内置 + 自定义节点、咪咕动态节点解析、后台前台服务与息屏接管、限速与预测、分享与外链 |
 | P站看图 | 作品 ID / 链接解析、多镜像并发探测、原图缩放预览、保存相册、历史记录、剪贴板识别、`pstation://` 深链、IP 优选 |
 
-- **统一更新检查**：首页冷启动静默检查（有新版亮蓝点与横幅），点刷新弹出更新框；下载支持并发测速选源与 4 路分片加速，目标仓库见 [UpdateChecker.kt](app/src/main/java/com/mergebox/app/data/UpdateChecker.kt)。
+- **统一更新检查**：首页冷启动静默检查，有新版时显示「发现新版本」横幅，点击弹窗下载（多源直连/镜像回退），目标仓库见 [UpdateChecker.kt](app/src/main/java/com/mergebox/app/data/UpdateChecker.kt)。
 
 ## 结构
 

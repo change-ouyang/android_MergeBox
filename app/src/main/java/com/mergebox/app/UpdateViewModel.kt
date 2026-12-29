@@ -15,15 +15,13 @@ import java.io.File
 /**
  * MergeBox 首页的更新检查与下载。
  *
- * 冷启动静默检查：发现新版只在首页标题旁亮小蓝点，不弹框打扰；
- * 点击右上角刷新：弹出新版本对话框（若已知道有新版则立即弹，同时后台复查），
- * 用户确认后下载 APK 并唤起系统安装器。
+ * 冷启动静默检查：发现新版在首页显示「发现新版本」横幅，
+ * 点击横幅弹出对话框，确认后下载 APK 并唤起系统安装器。
  */
 data class UpdateState(
     val checking: Boolean = false,
-    val checkingManual: Boolean = false, // 仅手动刷新时显示「正在检查更新…」提示
-    val latest: String = "",         // 非空 = 有新版本，驱动标题旁小蓝点
-    val dialog: Boolean = false,    // 是否展示新版本/下载弹框
+    val latest: String = "",         // 非空 = 有新版本，驱动「发现新版本」横幅
+    val dialog: Boolean = false,     // 是否展示新版本/下载弹框
     val progress: Int = -1,
     val message: String? = null,
 )
@@ -36,47 +34,32 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
     private var latestRelease: UpdateChecker.Latest? = null
 
     init {
-        checkUpdate(silent = true)
+        checkUpdate()
     }
 
-    /** 点击首页右上角刷新：已知有新版就立刻弹框，同时重新检查一次。 */
-    fun onRefresh() {
+    /** 点击「发现新版本」横幅弹出更新对话框。 */
+    fun openDialog() {
         if (_state.value.latest.isNotEmpty()) {
             _state.update { it.copy(dialog = true) }
         }
-        checkUpdate(silent = false)
     }
 
-    fun checkUpdate(silent: Boolean = false) {
+    fun checkUpdate() {
         if (_state.value.checking) return
-        _state.update { it.copy(checking = true, checkingManual = !silent) }
+        _state.update { it.copy(checking = true) }
 
         viewModelScope.launch {
             val latest = UpdateChecker.check()
             val current = BuildConfig.VERSION_CODE
 
             when {
-                latest == null -> {
+                latest == null || latest.versionCode <= current -> {
                     latestRelease = null
                     _state.update {
                         it.copy(
                             checking = false,
-                            checkingManual = false,
                             latest = "",
                             dialog = false,
-                            message = if (silent) null else "检查更新失败，检查网络后重试",
-                        )
-                    }
-                }
-                latest.versionCode <= current -> {
-                    latestRelease = null
-                    _state.update {
-                        it.copy(
-                            checking = false,
-                            checkingManual = false,
-                            latest = "",
-                            dialog = false,
-                            message = if (silent) null else "已是最新版本 v${BuildConfig.VERSION_NAME}",
                         )
                     }
                 }
@@ -85,9 +68,8 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
                     _state.update {
                         it.copy(
                             checking = false,
-                            checkingManual = false,
                             latest = latest.versionName,
-                            dialog = !silent,
+                            dialog = false,
                             progress = -1,
                         )
                     }
@@ -126,7 +108,7 @@ class UpdateViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** 关闭弹框但保留小蓝点，随时还能点刷新再看。 */
+    /** 关闭弹框但保留横幅，随时还能点横幅再打开。 */
     fun dismissUpdate() {
         _state.update { it.copy(dialog = false, progress = -1) }
     }
