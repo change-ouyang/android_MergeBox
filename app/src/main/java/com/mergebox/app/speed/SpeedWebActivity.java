@@ -17,6 +17,8 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 import androidx.webkit.WebViewAssetLoader;
 
+import com.mergebox.app.R;
+
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -57,6 +59,7 @@ public class SpeedWebActivity extends Activity {
                     .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
                     .build();
             webView = new WebView(this);
+            webView.setBackgroundColor(Color.parseColor("#0A0D12"));
             setContentView(webView);
 
             WebSettings s = webView.getSettings();
@@ -113,6 +116,13 @@ public class SpeedWebActivity extends Activity {
                         super.onBackPressed();
                     }
                 });
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void finish() {
+        super.finish();
+        overridePendingTransition(R.anim.slide_in_left_subtle, R.anim.slide_out_right);
     }
 
     @Override

@@ -2,7 +2,9 @@
 
 package com.mergebox.app.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
@@ -15,12 +17,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -32,11 +36,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -45,9 +52,7 @@ import com.mergebox.app.data.PageRef
 /**
  * 全屏预览：左右滑动翻页 + 双指缩放 + 放大后拖动 + 单张保存。
  *
- * 两个关键点：
- * 1. 放大时必须立刻把 Pager 关掉，否则 Pager 会抢走横向拖动；状态在手势里同步回调，不走异步 Effect。
- * 2. 拖动要按缩放后的可视范围夹住偏移，否则图片被拖出视窗，看起来像「拖不动」。
+ * 顶底控件统一加上深色半透明磨砂底胶囊与细描边，保证浅色插画背景下依旧清晰可读。
  */
 @Composable
 fun PreviewOverlay(
@@ -63,7 +68,8 @@ fun PreviewOverlay(
         initialPage = startIndex.coerceIn(0, pages.lastIndex),
     ) { pages.size }
 
-    var zoomed by remember { mutableStateOf(false) }
+    var currentZoom by remember { mutableFloatStateOf(1f) }
+    val zoomed = currentZoom > 1.01f
 
     LaunchedEffect(pages.size) {
         val last = pages.lastIndex
@@ -73,13 +79,13 @@ fun PreviewOverlay(
     }
 
     LaunchedEffect(pagerState.currentPage) {
-        zoomed = false
+        currentZoom = 1f
     }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(Color(0xFF05070A)),
     ) {
         HorizontalPager(
             state = pagerState,
@@ -88,59 +94,117 @@ fun PreviewOverlay(
         ) { index ->
             ZoomableImage(
                 url = pages[index].url,
-                onZoomChange = { isZoomed ->
-                    if (index == pagerState.currentPage) zoomed = isZoomed
+                onZoomChange = { scale ->
+                    if (index == pagerState.currentPage) currentZoom = scale
                 },
             )
         }
 
+        // 右上角半透明胶囊操作组
         Row(
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            IconButton(
+            Surface(
                 onClick = { pages.getOrNull(pagerState.currentPage)?.let(onSave) },
                 enabled = !saving,
+                shape = CircleShape,
+                color = Color(0xB80A0D12),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
+                modifier = Modifier.size(40.dp),
             ) {
-                if (saving) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
-                        color = Color.White,
-                    )
-                } else {
+                Box(contentAlignment = Alignment.Center) {
+                    if (saving) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                            color = MergeBoxColors.Accent,
+                        )
+                    } else {
+                        Icon(
+                            Icons.Rounded.Download,
+                            contentDescription = "保存这一张",
+                            tint = Color.White,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+            }
+            Surface(
+                onClick = onClose,
+                shape = CircleShape,
+                color = Color(0xB80A0D12),
+                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.16f)),
+                modifier = Modifier.size(40.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
                     Icon(
-                        Icons.Default.Download,
-                        contentDescription = "保存这一张",
+                        Icons.Rounded.Close,
+                        contentDescription = "关闭",
                         tint = Color.White,
+                        modifier = Modifier.size(20.dp),
                     )
                 }
             }
-            IconButton(onClick = onClose) {
-                Icon(Icons.Default.Close, contentDescription = "关闭", tint = Color.White)
-            }
         }
 
-        Text(
-            text = "${pagerState.currentPage + 1} / ${pages.size}",
-            color = Color.White.copy(alpha = 0.85f),
-            fontSize = 12.sp,
+        // 底部页码 + 缩放倍率胶囊
+        Row(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(24.dp),
-        )
+                .padding(bottom = 26.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(Color(0xB80A0D12))
+                    .border(1.dp, Color.White.copy(alpha = 0.16f), RoundedCornerShape(999.dp))
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
+            ) {
+                Text(
+                    text = "${pagerState.currentPage + 1} / ${pages.size}",
+                    color = Color.White,
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Medium,
+                )
+            }
+            if (zoomed) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(Color(0xB80A0D12))
+                        .border(
+                            1.dp,
+                            MergeBoxColors.Accent.copy(alpha = 0.45f),
+                            RoundedCornerShape(999.dp),
+                        )
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                ) {
+                    Text(
+                        text = "%.1f×".format(currentZoom),
+                        color = MergeBoxColors.Accent,
+                        fontSize = 11.5.sp,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun ZoomableImage(url: String, onZoomChange: (Boolean) -> Unit) {
+private fun ZoomableImage(url: String, onZoomChange: (Float) -> Unit) {
     var scale by remember(url) { mutableFloatStateOf(1f) }
     var offset by remember(url) { mutableStateOf(Offset.Zero) }
 
     DisposableEffect(url) {
-        onDispose { onZoomChange(false) }
+        onDispose { onZoomChange(1f) }
     }
 
     AsyncImage(
@@ -182,7 +246,7 @@ private fun ZoomableImage(url: String, onZoomChange: (Boolean) -> Unit) {
                             }
 
                             // 同一帧就通知出去，Pager 立刻禁用，避免下一段拖动被它抢走
-                            onZoomChange(next > 1.01f)
+                            onZoomChange(next)
 
                             event.changes.forEach { it.consume() }
                         }

@@ -3,250 +3,657 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MergeBox · 界面预览</title>
+<title>MergeBox · Precision Obsidian 界面预览</title>
 <style>
   :root{
-    --bg:#0E1116; --surface:#141A21; --surface2:#1F2833;
-    --primary:#7CC0FF; --on:#E6EDF3; --muted:#AEBBC9; --outline:#3A4552;
+    --bg:#0A0D12; --chrome:#0F141C; --surface:#141B24; --elevated:#1B2430; --inset:#0C1016;
+    --line:#242F3D; --line-strong:#334155;
+    --text:#EEF2F7; --muted:#94A3B8; --subtle:#64748B;
+    --accent:#60A5FA; --accent-strong:#3B82F6; --accent-soft:#10243C; --accent-deep:#071B33; --accent-light:#93C5FD;
+    --speed:#60A5FA; --speed-deep:#071B33;
+    --gallery:#60A5FA; --gallery2:#3B82F6; --gallery-deep:#071B33;
+    --danger:#F87171;
+    --mono:ui-monospace,"JetBrains Mono","Cascadia Mono",Consolas,Menlo,monospace;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html,body{margin:0; min-height:100%}
   body{
-    background:radial-gradient(1100px 720px at 50% -12%, #18232e 0%, #0a0e12 62%, #06090c 100%);
-    color:var(--on);
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC","Microsoft YaHei",sans-serif;
-    display:flex; align-items:center; justify-content:center; gap:54px;
-    padding:36px 28px; flex-wrap:wrap;
+    background:
+      radial-gradient(900px 600px at 14% 0%, rgba(96,165,250,.11), transparent 55%),
+      radial-gradient(900px 600px at 88% 12%, rgba(59,130,246,.09), transparent 55%),
+      #06080C;
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"MiSans","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+    display:flex; align-items:center; justify-content:center; gap:52px;
+    padding:36px 24px; flex-wrap:wrap;
   }
 
   /* ---------- 左侧说明 ---------- */
-  .notes{max-width:350px; display:flex; flex-direction:column; gap:17px}
-  .notes h1{font-size:24px; margin:0; letter-spacing:.3px}
-  .notes h1 span{color:var(--primary)}
-  .notes .lead{margin:0; font-size:13px; line-height:1.7; color:var(--muted)}
+  .notes{max-width:370px; display:flex; flex-direction:column; gap:18px}
+  .brand-row{display:flex; align-items:center; gap:14px}
+  .app-icon-preview{
+    width:64px; height:64px; border-radius:16px; flex:none;
+    box-shadow:0 12px 30px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08);
+    overflow:hidden;
+  }
+  .brand-meta h1{font-size:25px; margin:0; letter-spacing:-.4px; line-height:1.15}
+  .brand-meta h1 span{color:var(--speed)}
+  .brand-sub{font-size:11px; font-family:var(--mono); color:var(--subtle); margin-top:4px; letter-spacing:.06em}
+  .lead{margin:0; font-size:13px; line-height:1.72; color:var(--muted)}
   .tabs{display:flex; gap:8px; flex-wrap:wrap}
   .tabs button{
-    background:transparent; border:1px solid var(--outline); color:var(--muted);
-    padding:7px 13px; border-radius:999px; font-size:12.5px; cursor:pointer;
-    font-family:inherit;
+    background:var(--surface); border:1px solid var(--line); color:var(--muted);
+    padding:7px 14px; border-radius:999px; font-size:12.5px; font-weight:600; cursor:pointer;
+    font-family:inherit; transition:all .15s;
   }
-  .tabs button.on{background:#123650; border-color:#2f6f9e; color:var(--primary)}
-  .notes ul{margin:0; padding-left:16px; font-size:12.5px; line-height:1.85; color:var(--muted)}
-  .notes code{background:rgba(124,192,255,.1); color:#b8dcff; padding:1px 5px; border-radius:4px; font-size:11.5px}
-  .badge{
-    display:inline-flex; align-items:center; gap:6px; align-self:flex-start;
-    font-size:11.5px; color:#9bd1ff; background:rgba(124,192,255,.09);
-    border:1px solid rgba(124,192,255,.25); padding:4px 10px; border-radius:999px;
+  .tabs button:hover{border-color:var(--line-strong); color:var(--text)}
+  .tabs button.on{background:rgba(96,165,250,.14); border-color:rgba(96,165,250,.48); color:var(--accent)}
+  .palette{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+  .swatch{
+    background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:7px;
+    display:flex; flex-direction:column; gap:5px;
   }
+  .swatch i{display:block; height:22px; border-radius:6px; border:1px solid rgba(255,255,255,.08)}
+  .swatch span{font-family:var(--mono); font-size:10px; color:var(--muted)}
+  .notes ul{margin:0; padding-left:17px; font-size:12.5px; line-height:1.85; color:var(--muted)}
+  .notes code{background:rgba(96,165,250,.11); color:#BFDBFE; padding:1px 5px; border-radius:4px; font-size:11px; font-family:var(--mono)}
+  .mini-controls{display:flex; gap:8px; flex-wrap:wrap}
+  .mini-btn{
+    background:transparent; border:1px solid var(--line); color:var(--muted);
+    padding:6px 11px; border-radius:8px; font-size:11.5px; cursor:pointer; font-family:inherit;
+  }
+  .mini-btn:hover{border-color:var(--line-strong); color:var(--text)}
 
   /* ---------- 手机框 ---------- */
   .phone{
     position:relative; width:392px; height:846px; padding:9px; flex:0 0 auto;
-    background:#05080b; border-radius:46px;
-    box-shadow:0 44px 96px rgba(0,0,0,.7), 0 0 0 1px #2a323c, 0 0 0 9px #0b0f13;
+    background:#05070A; border-radius:46px;
+    box-shadow:0 44px 96px rgba(0,0,0,.78), 0 0 0 1px #242F3D, 0 0 0 9px #0A0D12;
   }
   .screen{
     position:relative; width:100%; height:100%; border-radius:38px; overflow:hidden;
     background:var(--bg); display:flex; flex-direction:column;
   }
   .status{
-    height:42px; flex:0 0 auto; display:flex; align-items:center; justify-content:space-between;
-    padding:0 28px; font-size:12px; color:#dbe6f0; letter-spacing:.4px;
+    height:38px; flex:0 0 auto; display:flex; align-items:center; justify-content:space-between;
+    padding:0 26px; font-size:12px; font-weight:600; color:#DCE5F0; letter-spacing:.3px;
+    background:transparent; z-index:4;
   }
-  .status .dots{display:flex; gap:4px; align-items:center}
-  .status .bar{width:3px; border-radius:2px; background:#dbe6f0}
+  .status.chrome-bg{background:var(--chrome)}
+  .status .dots{display:flex; gap:3px; align-items:flex-end}
+  .status .bar{width:3px; border-radius:2px; background:#DCE5F0}
   .notch{
     position:absolute; top:9px; left:50%; transform:translateX(-50%);
-    width:104px; height:26px; background:#05080b; border-radius:0 0 16px 16px; z-index:5;
+    width:102px; height:24px; background:#05070A; border-radius:0 0 15px 15px; z-index:8;
   }
   .homebar{
-    position:absolute; bottom:8px; left:50%; transform:translateX(-50%);
-    width:128px; height:4px; border-radius:3px; background:rgba(230,237,243,.55); z-index:6;
+    position:absolute; bottom:7px; left:50%; transform:translateX(-50%);
+    width:124px; height:4px; border-radius:999px; background:rgba(238,242,247,.38); z-index:10;
+    pointer-events:none;
   }
 
-  .view{display:none; flex:1; min-height:0; flex-direction:column}
-  .view.on{display:flex}
-
-  /* ---------- 首页：与 HomeScreen.kt / Theme.kt 一致 ---------- */
-  .topbar{
-    height:64px; flex:0 0 auto; display:flex; align-items:center; justify-content:space-between;
-    padding:8px 12px 8px 20px; background:var(--surface);
+  .phone-views{position:relative; flex:1; min-height:0; overflow:hidden}
+  .view{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    opacity:0; pointer-events:none; visibility:hidden;
+    transform:translateX(22%);
+    transition:
+      transform .30s cubic-bezier(.2,0,0,1),
+      opacity .24s cubic-bezier(.2,0,0,1),
+      visibility .30s;
+    will-change:transform,opacity;
   }
-  .topbar .title{font-size:22px; font-weight:600; line-height:1.15}
-  .topbar .titlerow{display:flex; align-items:center; gap:8px}
-  .dot{width:8px; height:8px; border-radius:50%; background:#4ADE80; display:none}
+  .view.left-depth{
+    transform:translateX(-10%) scale(.97);
+    opacity:0;
+  }
+  .view.right-out{
+    transform:translateX(24%);
+    opacity:0;
+  }
+  .view.on{
+    opacity:1; pointer-events:auto; visibility:visible;
+    transform:translateX(0) scale(1);
+    z-index:2;
+  }
+
+  /* ---------- 首页 ---------- */
+  .home-scroll{
+    flex:1; overflow-y:auto; padding:12px 20px 28px;
+    background:
+      radial-gradient(280px 220px at 14% 2%, rgba(96,165,250,.13), transparent 72%),
+      radial-gradient(280px 220px at 90% 14%, rgba(59,130,246,.10), transparent 72%),
+      var(--bg);
+  }
+  .home-top{display:flex; align-items:center; gap:12px}
+  .home-logo{width:44px; height:44px; border-radius:12px; flex:none; overflow:hidden}
+  .home-brand{flex:1; min-width:0}
+  .home-title-row{display:flex; align-items:center; gap:8px}
+  .home-title{font-size:21px; font-weight:700; letter-spacing:-.3px}
+  .dot{width:8px; height:8px; border-radius:50%; background:var(--speed); display:none; box-shadow:0 0 8px var(--speed)}
   .dot.on{display:inline-block}
-  .topbar .ver{font-size:11.5px; color:var(--muted); margin-top:3px}
-  .iconbtn{
-    width:40px; height:40px; border-radius:20px; border:0; background:transparent;
-    color:var(--on); display:flex; align-items:center; justify-content:center; cursor:pointer;
+  .home-meta{display:flex; align-items:center; gap:8px; margin-top:3px}
+  .ver-pill{
+    font-family:var(--mono); font-size:10.5px; color:var(--muted);
+    background:var(--elevated); border:1px solid var(--line); border-radius:6px; padding:1px 6px;
   }
-  .iconbtn:hover{background:rgba(124,192,255,.12)}
-  .iconbtn svg{width:21px; height:21px; fill:currentColor}
-  .homebody{padding:20px 16px; display:flex; flex-direction:column; gap:16px}
-  .cards{display:flex; gap:12px}
-  .entry{
-    flex:1; height:180px; background:var(--surface2); border-radius:16px;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    padding:16px; cursor:pointer; text-align:center;
-    transition:transform .12s ease, background .12s ease;
+  .sub-tag{font-size:11px; color:var(--subtle)}
+  .circle-btn{
+    width:40px; height:40px; border-radius:50%; border:1px solid var(--line);
+    background:var(--surface); color:var(--text); display:flex; align-items:center; justify-content:center;
+    cursor:pointer; flex:none; transition:all .15s;
   }
-  .entry:hover{background:#253140; transform:translateY(-2px)}
-  .entry:active{transform:scale(.98)}
-  .entry svg{width:40px; height:40px; fill:var(--primary)}
-  .entry .name{font-size:16px; font-weight:700; margin-top:14px}
+  .circle-btn:hover{border-color:var(--line-strong)}
+  .circle-btn.has-upd{border-color:rgba(96,165,250,.55); color:var(--accent)}
 
-  /* ---------- P站看图子页（原生 Compose 页面布局示意） ---------- */
-  .subbar{
-    height:52px; flex:0 0 auto; display:flex; align-items:center; gap:4px;
-    padding:0 12px; border-bottom:1px solid rgba(255,255,255,.06);
+  .upd-banner{
+    margin-top:14px; padding:10px 12px; border-radius:14px; cursor:pointer;
+    background:#10243C; border:1px solid rgba(96,165,250,.42);
+    display:none; align-items:center; gap:10px;
   }
-  .subbar .label{font-size:16px; font-weight:500}
-  .pstation{padding:14px 16px; display:flex; flex-direction:column; gap:12px; flex:1; min-height:0}
-  .pstation .row{display:flex; gap:8px; align-items:center}
-  .input{
-    flex:1; background:var(--surface); border:1px solid var(--outline); border-radius:12px;
-    padding:13px 14px; color:var(--on); font-size:13px; font-family:inherit;
+  .upd-banner.on{display:flex}
+  .upd-ic{
+    width:30px; height:30px; border-radius:9px; background:rgba(96,165,250,.16);
+    color:var(--accent); display:flex; align-items:center; justify-content:center; flex:none;
   }
-  .input::placeholder{color:#6f8092}
-  .chip{
-    border:1px solid var(--outline); background:var(--surface); color:var(--muted);
-    border-radius:18px; padding:5px 13px; font-size:12px; font-family:inherit; cursor:pointer;
+  .upd-banner strong{display:block; font-size:12.5px}
+  .upd-banner small{display:block; font-size:10.5px; color:var(--accent-light); margin-top:1px}
+
+  .sec-head{
+    display:flex; align-items:center; justify-content:space-between;
+    margin:26px 0 12px;
   }
-  .chip.on{background:#11395C; border-color:#2f6f9e; color:var(--primary)}
-  .primarybtn{
-    background:var(--primary); color:#00203A; border:0; border-radius:18px;
-    padding:12px; font-size:14px; font-weight:600; font-family:inherit; cursor:pointer;
+  .sec-head span{font-size:12px; font-weight:600; color:var(--muted)}
+  .sec-head b{font-family:var(--mono); font-size:10px; letter-spacing:.1em; color:var(--subtle)}
+
+  .hero-card{
+    position:relative; overflow:hidden; cursor:pointer;
+    background:var(--surface); border:1px solid var(--line); border-radius:22px;
+    padding:18px; margin-bottom:14px; transition:transform .14s ease, border-color .15s ease;
+  }
+  .hero-card:hover{transform:translateY(-2px); border-color:var(--line-strong)}
+  .hero-card:active{transform:scale(.978); border-color:rgba(96,165,250,.48)}
+  .hero-card.speed{background:radial-gradient(200px 160px at 94% 12%, rgba(96,165,250,.14), transparent 72%), var(--surface)}
+  .hero-card.gallery{background:radial-gradient(200px 160px at 94% 12%, rgba(96,165,250,.14), transparent 72%), var(--surface)}
+  .hero-top{display:flex; align-items:center; gap:12px}
+  .hero-ic{
+    width:48px; height:48px; border-radius:14px; flex:none;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .hero-card.speed .hero-ic{background:#10243C; border:1px solid rgba(96,165,250,.35); color:var(--accent)}
+  .hero-card.gallery .hero-ic{background:#10243C; border:1px solid rgba(96,165,250,.35); color:var(--accent)}
+  .hero-info{flex:1}
+  .hero-tag{font-family:var(--mono); font-size:10px; font-weight:600; letter-spacing:.11em}
+  .hero-card.speed .hero-tag{color:var(--speed)}
+  .hero-card.gallery .hero-tag{color:var(--gallery)}
+  .hero-name{font-size:18.5px; font-weight:700; margin-top:2px}
+  .hero-arrow{
+    width:32px; height:32px; border-radius:50%; background:var(--elevated);
+    border:1px solid var(--line-strong); display:flex; align-items:center; justify-content:center;
+  }
+  .hero-card.speed .hero-arrow{color:var(--speed)}
+  .hero-card.gallery .hero-arrow{color:var(--gallery)}
+  .hero-desc{margin:13px 0; font-size:12.5px; color:var(--muted); line-height:1.5}
+  .chips{display:flex; gap:7px; flex-wrap:wrap}
+  .chip-tag{
+    font-size:10.5px; font-weight:500; color:var(--muted);
+    background:var(--inset); border:1px solid var(--line); border-radius:7px; padding:3px 8px;
   }
 
-  /* ---------- 流量消耗器子页：真实 www 页面 ---------- */
-  .speedwrap{flex:1; min-height:0; background:#f5f5f5}
+  .integ-card{
+    margin-top:8px; background:var(--chrome); border:1px solid var(--line); border-radius:16px; padding:13px 14px;
+  }
+  .integ-card .cap{font-family:var(--mono); font-size:9.5px; letter-spacing:.12em; color:var(--subtle); margin-bottom:9px}
+  .integ-row{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+  .integ-item{
+    background:var(--inset); border:1px solid var(--line); border-radius:9px; padding:7px 4px;
+    font-size:10px; color:var(--muted); text-align:center; white-space:nowrap;
+  }
+  .home-foot{margin-top:22px; text-align:center; font-family:var(--mono); font-size:10.5px; color:var(--subtle); opacity:.72}
+
+  /* ---------- P站看图 ---------- */
+  .ps-top{
+    background:var(--chrome); border-bottom:1px solid var(--line);
+    padding:10px 16px; display:flex; align-items:center; gap:11px; flex:none;
+  }
+  .ps-back{
+    width:36px; height:36px; border-radius:50%; border:1px solid var(--line);
+    background:var(--surface); color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .ps-title-wrap{flex:1; display:flex; align-items:center; gap:7px}
+  .ps-title-wrap strong{font-size:17px}
+  .ps-badge{
+    font-family:var(--mono); font-size:9px; letter-spacing:.09em; color:var(--gallery);
+    background:#10243C; border:1px solid rgba(96,165,250,.35); border-radius:5px; padding:2px 5px;
+  }
+  .ps-hist{
+    display:flex; align-items:center; gap:5px; cursor:pointer;
+    background:var(--surface); border:1px solid var(--line); color:var(--text);
+    border-radius:10px; padding:6px 10px; font-size:11.5px; font-weight:500;
+  }
+  .ps-body{flex:1; overflow-y:auto; padding:12px 16px; display:flex; flex-direction:column; gap:12px}
+  .ps-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:18px;
+    padding:13px; display:flex; flex-direction:column; gap:11px;
+  }
+  .ps-input{
+    display:flex; align-items:center; gap:8px;
+    background:var(--inset); border:1px solid var(--line); border-radius:12px; padding:11px 12px;
+  }
+  .ps-input input{
+    flex:1; border:0; outline:0; background:transparent; color:var(--text);
+    font-size:13px; font-family:inherit;
+  }
+  .ps-input input::placeholder{color:var(--subtle)}
+  .ext-row{display:flex; align-items:center; justify-content:space-between}
+  .seg{
+    display:flex; gap:3px; padding:3px; background:var(--inset);
+    border:1px solid var(--line); border-radius:10px;
+  }
+  .seg button{
+    border:0; background:transparent; color:var(--muted); font-family:var(--mono);
+    font-size:11px; font-weight:600; padding:5px 11px; border-radius:7px; cursor:pointer;
+  }
+  .seg button.on{background:#132D49; color:var(--gallery); box-shadow:inset 0 0 0 1px rgba(96,165,250,.45)}
+  .ps-btn{
+    border:0; background:var(--gallery); color:var(--gallery-deep);
+    border-radius:12px; padding:12px; font-size:13.5px; font-weight:700; cursor:pointer; font-family:inherit;
+  }
+
+  .ps-empty{
+    background:var(--chrome); border:1px solid var(--line); border-radius:18px;
+    padding:26px 18px; text-align:center; display:flex; flex-direction:column; align-items:center;
+  }
+  .ps-empty-ic{
+    width:48px; height:48px; border-radius:14px; background:#10243C;
+    border:1px solid rgba(96,165,250,.28); color:var(--gallery);
+    display:flex; align-items:center; justify-content:center; margin-bottom:12px;
+  }
+  .ps-empty h4{margin:0 0 6px; font-size:15px}
+  .ps-empty p{margin:0; font-size:11.5px; color:var(--subtle); line-height:1.6}
+  .recent-label{font-family:var(--mono); font-size:9.5px; letter-spacing:.12em; color:var(--subtle); margin:16px 0 8px}
+  .recent-chips{display:flex; gap:7px; flex-wrap:wrap; justify-content:center}
+  .recent-chips button{
+    background:var(--surface); border:1px solid var(--line); color:var(--gallery);
+    font-family:var(--mono); font-size:11px; padding:4px 9px; border-radius:8px; cursor:pointer;
+  }
+
+  .ps-info{
+    display:flex; background:var(--surface); border:1px solid var(--line); border-radius:16px; overflow:hidden;
+  }
+  .ps-info-bar{width:3px; background:var(--gallery); margin:14px 0; border-radius:0 3px 3px 0}
+  .ps-info-inner{padding:11px 13px; flex:1}
+  .ps-info-title{font-size:14.5px; font-weight:600}
+  .ps-info-meta{display:flex; gap:7px; flex-wrap:wrap; margin-top:7px}
+  .meta-pill{font-size:10.5px; font-family:var(--mono); color:var(--muted); background:var(--inset); border:1px solid var(--line); border-radius:6px; padding:2px 7px}
+  .meta-pill.author{color:var(--gallery); background:#10243C; border-color:rgba(96,165,250,.35); font-family:inherit}
+  .ps-tags{display:flex; gap:5px; flex-wrap:wrap; margin-top:8px}
+  .ps-tags span{font-size:10.5px; color:var(--muted); background:var(--inset); border:1px solid var(--line); border-radius:6px; padding:2px 6px}
+
+  .ps-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:9px}
+  .ps-thumb{
+    aspect-ratio:.74; border-radius:13px; border:1px solid var(--line); position:relative;
+    overflow:hidden; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; color:rgba(255,255,255,.35); font-family:var(--mono); font-size:11px;
+  }
+  .ps-thumb i{
+    position:absolute; right:6px; bottom:6px; font-style:normal;
+    background:rgba(10,13,18,.78); border:1px solid rgba(255,255,255,.16);
+    color:#fff; font-size:9.5px; font-family:var(--mono); padding:1px 5px; border-radius:5px;
+  }
+  .ps-bottom{
+    background:var(--chrome); border-top:1px solid var(--line);
+    padding:10px 16px 14px; display:flex; align-items:center; gap:12px; flex:none;
+  }
+  .ps-bottom .cnt small{display:block; font-size:10px; color:var(--subtle)}
+  .ps-bottom .cnt strong{font-family:var(--mono); font-size:13px}
+  .ps-save-btn{
+    flex:1; border:0; border-radius:12px; padding:11px; font-weight:700; font-size:13px;
+    background:var(--speed); color:var(--speed-deep); cursor:pointer; font-family:inherit;
+  }
+
+  /* 全屏预览 */
+  .ps-preview{
+    position:absolute; inset:0; background:#05070A; z-index:15; display:flex;
+    flex-direction:column; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none; transform:scale(.95);
+    transition:opacity .22s cubic-bezier(.2,0,0,1), transform .24s cubic-bezier(.2,0,0,1);
+  }
+  .ps-preview.on{opacity:1; pointer-events:auto; transform:scale(1)}
+  .ps-preview-card{
+    width:82%; height:62%; border-radius:14px;
+    background:linear-gradient(155deg,#1E3A5F,#0E1E36 52%,#142C4A);
+    border:1px solid rgba(255,255,255,.1);
+  }
+  .ps-preview-actions{position:absolute; top:48px; right:16px; display:flex; gap:8px}
+  .frosted{
+    width:38px; height:38px; border-radius:50%; background:rgba(10,13,18,.74);
+    border:1px solid rgba(255,255,255,.18); color:#fff; display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .ps-preview-pill{
+    position:absolute; bottom:32px; background:rgba(10,13,18,.76);
+    border:1px solid rgba(255,255,255,.18); border-radius:999px;
+    padding:5px 14px; font-family:var(--mono); font-size:12px; color:#fff;
+  }
+
+  /* ---------- 流量消耗器（真实页面，无额外假顶栏） ---------- */
+  .speedwrap{flex:1; min-height:0; background:var(--bg)}
   .speedwrap iframe{width:100%; height:100%; border:0; display:block}
 
-  /* ---------- 新版本弹框 ---------- */
+  /* ---------- 新版本弹窗 ---------- */
   .overlay{
-    position:absolute; inset:0; background:rgba(0,0,0,.62); z-index:20;
-    display:none; align-items:center; justify-content:center; padding:22px;
+    position:absolute; inset:0; background:rgba(5,8,12,.72); backdrop-filter:blur(4px); z-index:20;
+    display:flex; align-items:center; justify-content:center; padding:22px;
+    opacity:0; pointer-events:none; transition:opacity .20s ease;
   }
-  .overlay.on{display:flex}
+  .overlay.on{opacity:1; pointer-events:auto}
   .dlg{
-    width:100%; background:var(--surface2); border-radius:24px;
-    padding:22px 20px 14px; box-shadow:0 20px 50px rgba(0,0,0,.55);
+    width:100%; background:var(--surface); border:1px solid var(--line-strong);
+    border-radius:22px; padding:20px; box-shadow:0 24px 60px rgba(0,0,0,.6);
+    transform:scale(.94) translateY(8px);
+    transition:transform .24s cubic-bezier(.2,0,0,1);
   }
-  .dlg h3{margin:0 0 10px; font-size:19px}
-  .dlg p{margin:0; font-size:12.5px; line-height:1.7; color:var(--muted); min-height:18px}
+  .overlay.on .dlg{transform:scale(1) translateY(0)}
+  .dlg h3{margin:0 0 12px; font-size:17px}
+  .ver-cmp{display:flex; align-items:center; gap:8px; margin-bottom:12px}
+  .ver-cmp span{font-family:var(--mono); font-size:11.5px; padding:3px 8px; border-radius:6px; background:var(--inset); border:1px solid var(--line); color:var(--muted)}
+  .ver-cmp span.new{background:#10243C; border-color:rgba(96,165,250,.4); color:var(--accent); font-weight:600}
+  .dlg p{margin:0; font-size:12.5px; line-height:1.65; color:var(--muted)}
   .dlg .actions{display:flex; justify-content:flex-end; gap:8px; margin-top:18px}
   .dlg .btn{
-    border:0; background:transparent; color:var(--primary); font-family:inherit;
-    font-size:13px; padding:9px 14px; border-radius:18px; cursor:pointer;
+    border:0; background:transparent; color:var(--muted); font-family:inherit;
+    font-size:13px; font-weight:600; padding:9px 15px; border-radius:10px; cursor:pointer;
   }
-  .dlg .btn.solid{background:#123650}
-  .progress{margin-top:14px}
-  .progress .track{height:4px; border-radius:2px; background:#0e1116; overflow:hidden}
-  .progress .fill{height:100%; width:0; background:var(--primary); transition:width .14s linear}
-  .progress .pct{font-size:11.5px; color:var(--muted); margin-top:6px}
+  .dlg .btn.solid{background:var(--speed); color:var(--speed-deep)}
+  .progress{margin-top:12px}
+  .progress .track{height:6px; border-radius:999px; background:var(--inset); overflow:hidden}
+  .progress .fill{height:100%; width:0; background:var(--speed); transition:width .14s linear}
+  .progress .pct{font-size:11.5px; font-family:var(--mono); color:var(--muted); margin-top:6px}
 </style>
 </head>
 <body>
 
 <div class="notes">
-  <div class="badge">● Android 合并工程 · com.mergebox.app</div>
-  <h1><span>MergeBox</span> 界面预览</h1>
-  <p class="lead">把「流量消耗器」与「P站看图」合成一个 APK。首页用 Material3 深色主题并列两个入口，点击进入各自功能页；冷启动自动检查更新，有新版时标题旁亮小绿点，点右上角刷新弹出新版本框并下载安装。</p>
+  <div class="brand-row">
+    <div class="app-icon-preview" title="新版 APK 图标">
+      <svg viewBox="0 0 108 108" width="64" height="64">
+        <rect width="108" height="108" fill="#0A0D12"/>
+        <circle cx="38" cy="18" r="46" fill="#60A5FA" fill-opacity="0.12"/>
+        <circle cx="82" cy="88" r="48" fill="#3B82F6" fill-opacity="0.10"/>
+        <rect x="22" y="22" width="64" height="64" rx="14" fill="#121821" stroke="#2B394B" stroke-width="2.2"/>
+        <line x1="38" y1="23.2" x2="70" y2="23.2" stroke="#60A5FA" stroke-opacity="0.45" stroke-width="1.2" stroke-linecap="round"/>
+        <rect x="30" y="30" width="21.5" height="48" rx="6" fill="#60A5FA"/>
+        <path d="M36,30 H45.5 A6,6 0 0 1 51.5,36 V49 H30 V36 A6,6 0 0 1 36,30 Z" fill="#FFFFFF" fill-opacity="0.16"/>
+        <path d="M34.2,55.5 H37.5 L40,46.5 L42.8,62 L45.3,52.5 H47.6" fill="none" stroke="#071B33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="56.5" y="30" width="21.5" height="21.5" rx="6" fill="#3B82F6"/>
+        <circle cx="71.5" cy="37.8" r="2.3" fill="#071B33"/>
+        <path d="M59.8,47 L65.2,40.8 L69.2,45.2 L71.4,42.8 L74.8,47 Z" fill="#071B33"/>
+        <rect x="56.5" y="56.5" width="21.5" height="21.5" rx="6" fill="#1E3A5F"/>
+        <path d="M67.25,62.4 V72.1 M62.4,67.25 H72.1" stroke="#93C5FD" stroke-width="2.8" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="brand-meta">
+      <h1>Merge<span>Box</span></h1>
+      <div class="brand-sub">PRECISION OBSIDIAN · v1.0.2</div>
+    </div>
+  </div>
+
+  <p class="lead">重构为统一的「精密曜石 · 冰蓝」设计语言：原生 Compose、WebView 流量消耗器与新版 APK 图标全部统一到同一套底色与冰蓝主色系。</p>
+
   <div class="tabs">
     <button class="on" data-go="home">首页</button>
     <button data-go="pstation">P站看图</button>
     <button data-go="speed">流量消耗器</button>
   </div>
+
+  <div class="palette">
+    <div class="swatch"><i style="background:#0A0D12"></i><span>#0A0D12</span></div>
+    <div class="swatch"><i style="background:#141B24"></i><span>#141B24</span></div>
+    <div class="swatch"><i style="background:#60A5FA"></i><span>#60A5FA</span></div>
+    <div class="swatch"><i style="background:#3B82F6"></i><span>#3B82F6</span></div>
+  </div>
+
   <ul>
-    <li>首页：<code>ui/HomeScreen.kt</code> + <code>ui/Theme.kt</code></li>
-    <li>P站：复用原 <code>android_pstation</code> 全部 Compose 页面</li>
-    <li>流量消耗器：点进去加载的是<strong>真实的 <code>www/</code> 页面</strong>，可直接交互预览</li>
-    <li>桥接：<code>bridge.js</code> + <code>SpeedBridge.java</code> 顶替 Capacitor 插件</li>
-    <li>更新检查：<code>UpdateViewModel.kt</code> + <code>UpdateChecker.kt</code></li>
+    <li><strong>统一图标</strong>：冰蓝同色系 1+2 模块盒（#60A5FA / #3B82F6 / #1E3A5F）</li>
+    <li><strong>首页</strong>：柔和蓝光晕、统一冰蓝 Hero 卡片、版本胶囊与更新横幅</li>
+    <li><strong>P站看图</strong>：单层顶栏、分段格式胶囊、标签流与冰蓝主操作按钮</li>
+    <li><strong>流量消耗器</strong>：右侧为<strong>真实 <code>www/</code> 页面</strong>，全部指示灯与主控统一为冰蓝</li>
   </ul>
-  <p class="lead">提示：浏览器预览下原生能力（后台泵、咪咕解析、通知权限）不可用，这些只在 APK 内生效。</p>
+
+  <div class="mini-controls">
+    <button class="mini-btn" onclick="refreshUpdate()">模拟发现新版本</button>
+    <button class="mini-btn" onclick="togglePStationSample()">切换 P站 空态 / 结果态</button>
+  </div>
 </div>
 
 <div class="phone">
   <div class="notch"></div>
   <div class="screen">
-    <div class="status">
-      <span>14:41</span>
+    <div class="status" id="statusBar">
+      <span>11:18</span>
       <div class="dots">
         <span class="bar" style="height:5px"></span><span class="bar" style="height:8px"></span>
         <span class="bar" style="height:11px"></span><span class="bar" style="height:13px"></span>
       </div>
     </div>
 
+    <div class="phone-views">
     <!-- 首页 -->
     <div class="view on" id="view-home">
-      <div class="topbar">
-        <div>
-          <div class="titlerow"><span class="title">MergeBox</span><span class="dot" id="updateDot"></span></div>
-          <div class="ver">v1.0.1</div>
-        </div>
-        <button class="iconbtn" title="刷新 / 查看新版本" onclick="refreshUpdate()">
-          <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
-        </button>
-      </div>
-      <div class="homebody">
-        <div class="cards">
-          <div class="entry" onclick="show('speed')">
-            <svg viewBox="0 0 24 24"><path d="M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zM10.59 15.41a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z"/></svg>
-            <div class="name">流量消耗器</div>
+      <div class="home-scroll">
+        <div class="home-top">
+          <div class="home-logo">
+            <svg viewBox="0 0 108 108" width="44" height="44">
+              <rect width="108" height="108" rx="28" fill="#141B24" stroke="#334155" stroke-width="2.5"/>
+              <rect x="18" y="18" width="32" height="72" rx="10" fill="#60A5FA"/>
+              <path d="M23,54 H28 L32,40 L37,66 L41,51 H45" fill="none" stroke="#071B33" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="58" y="18" width="32" height="32" rx="10" fill="#3B82F6"/>
+              <circle cx="80" cy="29" r="3.5" fill="#071B33"/>
+              <path d="M63,43 L71,33 L77,40 L80,36 L85,43 Z" fill="#071B33"/>
+              <rect x="58" y="58" width="32" height="32" rx="10" fill="#1E3A5F"/>
+              <path d="M74,66 V82 M66,74 H82" stroke="#93C5FD" stroke-width="4" stroke-linecap="round"/>
+            </svg>
           </div>
-          <div class="entry" onclick="show('pstation')">
-            <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
-            <div class="name">P站看图</div>
+          <div class="home-brand">
+            <div class="home-title-row"><span class="home-title">MergeBox</span><span class="dot" id="updateDot"></span></div>
+            <div class="home-meta">
+              <span class="ver-pill">v1.0.2</span>
+              <span class="sub-tag">双工具聚合台</span>
+            </div>
+          </div>
+          <button class="circle-btn" id="refreshBtn" title="检查更新" onclick="refreshUpdate()">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          </button>
+        </div>
+
+        <div class="upd-banner" id="updateBanner" onclick="refreshUpdate()">
+          <div class="upd-ic">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14zm-1-6h-3V8h-2v5H8l4 4 4-4z"/></svg>
+          </div>
+          <div style="flex:1">
+            <strong>发现新版本 v1.1.0</strong>
+            <small>当前 v1.0.2 · 点击查看并下载</small>
+          </div>
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="#60A5FA"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+        </div>
+
+        <div class="sec-head">
+          <span>工具模块</span>
+          <b>02 MODULES</b>
+        </div>
+
+        <div class="hero-card speed" onclick="show('speed')">
+          <div class="hero-top">
+            <div class="hero-ic">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zM10.59 15.41a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z"/></svg>
+            </div>
+            <div class="hero-info">
+              <div class="hero-tag">NET · 01</div>
+              <div class="hero-name">流量消耗器</div>
+            </div>
+            <div class="hero-arrow">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+            </div>
+          </div>
+          <p class="hero-desc">多线程测速、节点调度与后台流量泵保活</p>
+          <div class="chips">
+            <span class="chip-tag">16+ 节点</span>
+            <span class="chip-tag">32 线程</span>
+            <span class="chip-tag">后台运行</span>
           </div>
         </div>
+
+        <div class="hero-card gallery" onclick="show('pstation')">
+          <div class="hero-top">
+            <div class="hero-ic">
+              <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><path d="M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4l2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z"/></svg>
+            </div>
+            <div class="hero-info">
+              <div class="hero-tag">GALLERY · 02</div>
+              <div class="hero-name">P站看图</div>
+            </div>
+            <div class="hero-arrow">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+            </div>
+          </div>
+          <p class="hero-desc">作品 ID 与链接解析、多镜像并发探测与原图直存</p>
+          <div class="chips">
+            <span class="chip-tag">多镜像优选</span>
+            <span class="chip-tag">原图预览</span>
+            <span class="chip-tag">批量保存</span>
+          </div>
+        </div>
+
+        <div class="integ-card">
+          <div class="cap">INTEGRATIONS</div>
+          <div class="integ-row">
+            <div class="integ-item">剪贴板识别</div>
+            <div class="integ-item">pstation://</div>
+            <div class="integ-item">相册直存</div>
+          </div>
+        </div>
+
+        <div class="home-foot">MergeBox · com.mergebox.app</div>
       </div>
     </div>
 
     <!-- P站看图 -->
     <div class="view" id="view-pstation">
-      <div class="subbar">
-        <button class="iconbtn" onclick="show('home')" title="返回首页">
-          <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      <div class="ps-top">
+        <button class="ps-back" onclick="show('home')" title="返回首页">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
         </button>
-        <div class="label">P站看图</div>
+        <div class="ps-title-wrap">
+          <strong>P站看图</strong>
+          <span class="ps-badge">GALLERY</span>
+        </div>
+        <button class="ps-hist" onclick="toast('历史记录弹窗（原生 Compose 实现）')">
+          <span>历史 (3)</span>
+        </button>
       </div>
-      <div class="pstation">
-        <div class="row">
-          <input class="input" placeholder="输入作品ID，或粘贴 pixiv 作品链接">
+
+      <div class="ps-body">
+        <div class="ps-card">
+          <div class="ps-input">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="#64748B"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            <input id="psInput" placeholder="输入作品 ID 或粘贴 pixiv 链接">
+          </div>
+          <div class="ext-row">
+            <div class="seg">
+              <button class="on">JPG</button>
+              <button>PNG</button>
+              <button>GIF</button>
+            </div>
+            <span style="font-size:11px; color:var(--subtle)">原图格式</span>
+          </div>
+          <button class="ps-btn" onclick="togglePStationSample(true)">解析并预览</button>
         </div>
-        <div class="row">
-          <button class="chip on">jpg</button>
-          <button class="chip">png</button>
-          <button class="chip">gif</button>
-          <span style="flex:1"></span>
-          <button class="chip" onclick="toast('历史记录（原生实现）')">历史</button>
+
+        <div class="ps-empty" id="psEmpty">
+          <div class="ps-empty-ic">
+            <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><path d="M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4l2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z"/></svg>
+          </div>
+          <h4>输入作品 ID 开始预览</h4>
+          <p>支持纯数字 ID、pixiv 作品链接或剪贴板自动识别<br>点击缩略图可双指缩放并单独保存</p>
+          <div class="recent-label">RECENT</div>
+          <div class="recent-chips">
+            <button onclick="document.getElementById('psInput').value='82775556'; togglePStationSample(true)">#82775556</button>
+            <button onclick="document.getElementById('psInput').value='91204410'">#91204410</button>
+            <button onclick="document.getElementById('psInput').value='10538219'">#10538219</button>
+          </div>
         </div>
-        <button class="primarybtn" onclick="toast('原生 Compose 解析：填入真实作品 ID 即可拉图')">解析并预览</button>
+
+        <div id="psResult" style="display:none; flex-direction:column; gap:12px">
+          <div class="ps-info">
+            <div class="ps-info-bar"></div>
+            <div class="ps-info-inner">
+              <div class="ps-info-title">示例作品 · フブキちゃん</div>
+              <div class="ps-info-meta">
+                <span class="meta-pill author">霜風</span>
+                <span class="meta-pill">6 页</span>
+                <span class="meta-pill">2026-12-29</span>
+              </div>
+              <div class="ps-tags">
+                <span>#白上フブキ</span>
+                <span>#イラスト</span>
+                <span>#原创插画</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ps-grid">
+            <div class="ps-thumb" style="background:linear-gradient(155deg,#1D3B62,#101B2D)" onclick="openPreview(1)">IMG<i>01</i></div>
+            <div class="ps-thumb" style="background:linear-gradient(155deg,#173252,#0E1826)" onclick="openPreview(2)">IMG<i>02</i></div>
+            <div class="ps-thumb" style="background:linear-gradient(155deg,#1F3E68,#101929)" onclick="openPreview(3)">IMG<i>03</i></div>
+            <div class="ps-thumb" style="background:linear-gradient(155deg,#183553,#0D1521)" onclick="openPreview(4)">IMG<i>04</i></div>
+            <div class="ps-thumb" style="background:linear-gradient(155deg,#16365A,#0E1A2A)" onclick="openPreview(5)">IMG<i>05</i></div>
+            <div class="ps-thumb" style="background:linear-gradient(155deg,#21416B,#111B2B)" onclick="openPreview(6)">IMG<i>06</i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ps-bottom" id="psBottom" style="display:none">
+        <div class="cnt">
+          <small>已解析</small>
+          <strong>6 张原图</strong>
+        </div>
+        <button class="ps-save-btn" onclick="toast('已批量保存到相册（预览模拟）')">全部保存到相册</button>
+      </div>
+
+      <div class="ps-preview" id="psPreview">
+        <div class="ps-preview-card"></div>
+        <div class="ps-preview-actions">
+          <button class="frosted" onclick="toast('单张保存（预览模拟）')" title="保存">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          </button>
+          <button class="frosted" onclick="closePreview()" title="关闭">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+        </div>
+        <div class="ps-preview-pill" id="psPreviewPill">1 / 6</div>
       </div>
     </div>
 
-    <!-- 流量消耗器（真实页面） -->
+    <!-- 流量消耗器（真实 WebView 页面） -->
     <div class="view" id="view-speed">
-      <div class="subbar">
-        <button class="iconbtn" onclick="show('home')" title="返回首页">
-          <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
-        </button>
-        <div class="label">流量消耗器</div>
-      </div>
       <div class="speedwrap">
         <iframe id="speedFrame" title="流量消耗器真实页面"></iframe>
       </div>
     </div>
+    </div>
 
     <div class="overlay" id="updateOverlay">
       <div class="dlg">
-        <h3 id="dlgTitle">发现新版本 v1.0.99</h3>
-        <p id="dlgText">当前 v1.0.1，下载完成后会直接唤起系统安装器。</p>
+        <h3 id="dlgTitle">发现新版本</h3>
+        <div class="ver-cmp">
+          <span>v1.0.2</span>
+          <span style="background:none;border:0;padding:0;color:var(--subtle)">→</span>
+          <span class="new">v1.1.0</span>
+        </div>
+        <p id="dlgText">下载完成后将自动唤起系统安装器覆盖安装，数据与设置不会丢失。</p>
         <div class="progress" id="dlgProgress" style="display:none">
           <div class="track"><div class="fill" id="dlgFill"></div></div>
-          <div class="pct" id="dlgPct">0%</div>
+          <div class="pct" id="dlgPct">下载进度 0%</div>
         </div>
         <div class="actions" id="dlgActions">
           <button class="btn" onclick="dismissUpdate()">以后再说</button>
@@ -261,24 +668,72 @@
 
 <script>
   let speedLoaded = false;
+  let psHasSample = false;
+  let currentView = 'home';
+  const viewOrder = { home: 0, pstation: 1, speed: 2 };
+
   function show(name) {
-    document.querySelectorAll('.view').forEach(v => v.classList.remove('on'));
-    document.getElementById('view-' + name).classList.add('on');
-    document.querySelectorAll('.tabs button').forEach(b =>
-      b.classList.toggle('on', b.dataset.go === name));
+    if (name === currentView) return;
+    const prevEl = document.getElementById('view-' + currentView);
+    const nextEl = document.getElementById('view-' + name);
+    const forward = (viewOrder[name] ?? 0) > (viewOrder[currentView] ?? 0);
+
+    // 预置进入方向（无过渡瞬间定位，下一帧再滑入）
+    nextEl.style.transition = 'none';
+    nextEl.classList.remove('on', 'left-depth', 'right-out');
+    nextEl.classList.add(forward ? 'right-out' : 'left-depth');
+    void nextEl.offsetWidth;
+    nextEl.style.transition = '';
+
+    // 退出页按反方向滑出
+    prevEl.classList.remove('on', 'left-depth', 'right-out');
+    prevEl.classList.add(forward ? 'left-depth' : 'right-out');
+
+    // 进入页滑入到位
+    nextEl.classList.remove('left-depth', 'right-out');
+    nextEl.classList.add('on');
+
+    currentView = name;
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.go === name));
+    document.getElementById('statusBar').classList.toggle('chrome-bg', name !== 'home');
     if (name === 'speed' && !speedLoaded) {
       document.getElementById('speedFrame').src = '../app/src/main/assets/public/index.html';
       speedLoaded = true;
     }
   }
-  document.querySelectorAll('.tabs button').forEach(b =>
-    b.addEventListener('click', () => show(b.dataset.go)));
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
+  window.addEventListener('message', (e) => {
+    if (e.data && e.data.type === 'mergebox:back') show('home');
+  });
+
+  document.querySelectorAll('.seg button').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.seg button').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+    });
+  });
+
+  function togglePStationSample(forceOn) {
+    show('pstation');
+    psHasSample = forceOn === true ? true : !psHasSample;
+    document.getElementById('psEmpty').style.display = psHasSample ? 'none' : 'flex';
+    document.getElementById('psResult').style.display = psHasSample ? 'flex' : 'none';
+    document.getElementById('psBottom').style.display = psHasSample ? 'flex' : 'none';
+  }
+  function openPreview(i) {
+    document.getElementById('psPreviewPill').textContent = i + ' / 6';
+    document.getElementById('psPreview').classList.add('on');
+  }
+  function closePreview() {
+    document.getElementById('psPreview').classList.remove('on');
+  }
+
   function toast(text) {
     let el = document.getElementById('toast');
     if (!el) {
       el = document.createElement('div');
       el.id = 'toast';
-      el.style.cssText = 'position:absolute;left:50%;bottom:64px;transform:translateX(-50%);background:#2b3946;color:#e6edf3;padding:9px 16px;border-radius:20px;font-size:12px;z-index:30;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.4)';
+      el.style.cssText = 'position:absolute;left:50%;bottom:74px;transform:translateX(-50%);background:#1B2430;border:1px solid #334155;color:#EEF2F7;padding:8px 14px;border-radius:11px;font-size:11.5px;z-index:30;white-space:nowrap;box-shadow:0 10px 26px rgba(0,0,0,.5)';
       document.querySelector('.screen').appendChild(el);
     }
     el.textContent = text;
@@ -287,38 +742,41 @@
     el._t = setTimeout(() => el.style.display = 'none', 2200);
   }
 
-  // 模拟 UpdateViewModel：冷启动静默检查 → 绿点；点刷新 → 弹框 → 下载安装
   function refreshUpdate() {
+    show('home');
     document.getElementById('updateDot').classList.add('on');
-    document.getElementById('dlgTitle').textContent = '发现新版本 v1.0.99';
-    document.getElementById('dlgText').textContent = '当前 v1.0.1，下载完成后会直接唤起系统安装器。';
+    document.getElementById('updateBanner').classList.add('on');
+    document.getElementById('refreshBtn').classList.add('has-upd');
+    document.getElementById('dlgTitle').textContent = '发现新版本';
+    document.getElementById('dlgText').textContent = '下载完成后将自动唤起系统安装器覆盖安装，数据与设置不会丢失。';
     document.getElementById('dlgProgress').style.display = 'none';
     document.getElementById('dlgActions').style.display = 'flex';
     document.getElementById('updateOverlay').classList.add('on');
   }
   function dismissUpdate() {
-    // 关闭弹框但保留绿点
     document.getElementById('updateOverlay').classList.remove('on');
   }
   function downloadUpdate() {
     document.getElementById('dlgActions').style.display = 'none';
-    document.getElementById('dlgTitle').textContent = '正在下载 v1.0.99';
+    document.getElementById('dlgTitle').textContent = '正在下载更新';
     document.getElementById('dlgText').textContent = '';
     document.getElementById('dlgProgress').style.display = 'block';
     let pct = 0;
     const timer = setInterval(() => {
-      pct = Math.min(100, pct + 8);
+      pct = Math.min(100, pct + 10);
       document.getElementById('dlgFill').style.width = pct + '%';
-      document.getElementById('dlgPct').textContent = pct + '%';
+      document.getElementById('dlgPct').textContent = '下载进度 ' + pct + '%';
       if (pct >= 100) {
         clearInterval(timer);
         setTimeout(() => {
           dismissUpdate();
           document.getElementById('updateDot').classList.remove('on');
+          document.getElementById('updateBanner').classList.remove('on');
+          document.getElementById('refreshBtn').classList.remove('has-upd');
           toast('已唤起系统安装器（预览模拟）');
-        }, 350);
+        }, 320);
       }
-    }, 120);
+    }, 110);
   }
 </script>
 </body>

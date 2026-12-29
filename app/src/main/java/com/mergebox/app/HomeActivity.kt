@@ -40,6 +40,11 @@ class HomeActivity : ComponentActivity() {
                     onShowPStation = { showPStation.value = it },
                     onOpenSpeed = {
                         startActivity(Intent(this, SpeedWebActivity::class.java))
+                        @Suppress("DEPRECATION")
+                        overridePendingTransition(
+                            R.anim.slide_in_right,
+                            R.anim.slide_out_left_subtle,
+                        )
                     },
                 )
             }
