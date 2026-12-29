@@ -608,7 +608,6 @@ private fun InfoCard(info: IllustInfo, onOpenAuthor: (Long) -> Unit) {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalItemAlignment = Alignment.CenterVertically,
                 ) {
                     Surface(
                         onClick = { if (canOpenAuthor) onOpenAuthor(info.userId) },
@@ -619,6 +618,7 @@ private fun InfoCard(info: IllustInfo, onOpenAuthor: (Long) -> Unit) {
                             1.dp,
                             if (canOpenAuthor) MergeBoxColors.Accent.copy(alpha = 0.35f) else MergeBoxColors.Hairline,
                         ),
+                        modifier = Modifier.align(Alignment.CenterVertically),
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
@@ -640,10 +640,10 @@ private fun InfoCard(info: IllustInfo, onOpenAuthor: (Long) -> Unit) {
                         }
                     }
                     if (info.pageCount > 0) {
-                        MetaPill("${info.pageCount} 页")
+                        MetaPill("${info.pageCount} 页", modifier = Modifier.align(Alignment.CenterVertically))
                     }
                     if (info.date.isNotBlank()) {
-                        MetaPill(info.date)
+                        MetaPill(info.date, modifier = Modifier.align(Alignment.CenterVertically))
                     }
                 }
 
@@ -676,11 +676,12 @@ private fun InfoCard(info: IllustInfo, onOpenAuthor: (Long) -> Unit) {
 }
 
 @Composable
-private fun MetaPill(text: String) {
+private fun MetaPill(text: String, modifier: Modifier = Modifier) {
     Surface(
         color = MergeBoxColors.Inset,
         shape = RoundedCornerShape(6.dp),
         border = BorderStroke(1.dp, MergeBoxColors.Hairline),
+        modifier = modifier,
     ) {
         Text(
             text = text,
