@@ -37,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -48,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.mergebox.app.data.PageRef
+import kotlin.math.abs
 
 /**
  * 全屏预览：左右滑动翻页 + 双指缩放 + 放大后拖动 + 单张保存。
@@ -207,18 +209,12 @@ private fun ZoomableImage(url: String, onZoomChange: (Float) -> Unit) {
         onDispose { onZoomChange(1f) }
     }
 
-    AsyncImage(
-        model = url,
-        contentDescription = null,
-        contentScale = ContentScale.Fit,
+    // 关键：pointerInput 必须放在 graphicsLayer 之前（外层未缩放的 Box 上），
+    // 否则放大 N 倍后，触摸位移会被 graphicsLayer 逆变换缩小为 1/N，且 translation 抖动导致拖不动。
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .graphicsLayer(
-                scaleX = scale,
-                scaleY = scale,
-                translationX = offset.x,
-                translationY = offset.y,
-            )
+            .clipToBounds()
             .pointerInput(url) {
                 awaitEachGesture {
                     awaitFirstDown(requireUnconsumed = false)
@@ -227,16 +223,16 @@ private fun ZoomableImage(url: String, onZoomChange: (Float) -> Unit) {
                         val event = awaitPointerEvent()
                         val pressed = event.changes.count { it.pressed }
 
-                        // 单指且未放大 → 不消费，交给 Pager 翻页
+                        // 单指且未放大 → 不消费，交给 HorizontalPager 翻页
                         if (pressed > 1 || scale > 1.01f) {
-                            val next = (scale * event.calculateZoom()).coerceIn(1f, 6f)
+                            val prevScale = scale
+                            val next = (prevScale * event.calculateZoom()).coerceIn(1f, 6f)
                             val pan = event.calculatePan()
 
                             scale = next
                             offset = if (next <= 1.01f) {
                                 Offset.Zero
                             } else {
-                                // 放大后最多拖到图片边缘：视野内可平移的范围 = 容器 × (scale - 1) / 2
                                 val maxX = size.width * (next - 1f) / 2f
                                 val maxY = size.height * (next - 1f) / 2f
                                 Offset(
@@ -245,8 +241,10 @@ private fun ZoomableImage(url: String, onZoomChange: (Float) -> Unit) {
                                 )
                             }
 
-                            // 同一帧就通知出去，Pager 立刻禁用，避免下一段拖动被它抢走
-                            onZoomChange(next)
+                            // 仅在缩放倍率变化时通知父层，避免纯拖动时每帧重组整个 PreviewOverlay
+                            if (abs(next - prevScale) > 0.001f) {
+                                onZoomChange(next)
+                            }
 
                             event.changes.forEach { it.consume() }
                         }
@@ -255,5 +253,21 @@ private fun ZoomableImage(url: String, onZoomChange: (Float) -> Unit) {
                     }
                 }
             },
-    )
+        contentAlignment = Alignment.Center,
+    ) {
+        // lambda 版 graphicsLayer 把 scale/offset 读取推迟到渲染层，拖动零重组
+        AsyncImage(
+            model = url,
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .fillMaxSize()
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                    translationX = offset.x
+                    translationY = offset.y
+                },
+        )
+    }
 }

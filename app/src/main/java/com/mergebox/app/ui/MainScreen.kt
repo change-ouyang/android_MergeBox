@@ -713,98 +713,74 @@ private fun EmptyState(
     onHistoryPick: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // 加载态统一由上方「解析」按钮内的进度圈和文字呈现，避免下方再重复出现一个「解析中…」
+    if (state.loading) {
+        Spacer(modifier.fillMaxWidth())
+        return
+    }
     Box(
         modifier = modifier.fillMaxWidth(),
         contentAlignment = Alignment.TopCenter,
     ) {
-        if (state.loading) {
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MergeBoxColors.Chrome,
-                border = BorderStroke(1.dp, MergeBoxColors.Hairline),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = MergeBoxColors.Chrome,
+            border = BorderStroke(1.dp, MergeBoxColors.Hairline),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 4.dp),
+        ) {
+            Column(
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 28.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 20.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
+                Box(
+                    modifier = Modifier
+                        .size(50.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color(0xFF10243C))
+                        .border(
+                            1.dp,
+                            MergeBoxColors.Accent.copy(alpha = 0.28f),
+                            RoundedCornerShape(14.dp),
+                        ),
+                    contentAlignment = Alignment.Center,
                 ) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
-                        color = MergeBoxColors.Accent,
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Text(
-                        text = "解析中…",
-                        color = MergeBoxColors.TextSecondary,
-                        fontSize = 13.sp,
+                    Icon(
+                        imageVector = Icons.Rounded.PhotoLibrary,
+                        contentDescription = null,
+                        tint = MergeBoxColors.Accent,
+                        modifier = Modifier.size(24.dp),
                     )
                 }
-            }
-        } else {
-            Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = MergeBoxColors.Chrome,
-                border = BorderStroke(1.dp, MergeBoxColors.Hairline),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 4.dp),
-            ) {
-                Column(
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 28.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(50.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(Color(0xFF10243C))
-                            .border(
-                                1.dp,
-                                MergeBoxColors.Accent.copy(alpha = 0.28f),
-                                RoundedCornerShape(14.dp),
-                            ),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.PhotoLibrary,
-                            contentDescription = null,
-                            tint = MergeBoxColors.Accent,
-                            modifier = Modifier.size(24.dp),
-                        )
-                    }
-                    Spacer(Modifier.height(14.dp))
-                    Text(
-                        text = "输入作品 ID 开始",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontSize = 15.sp,
-                        color = MergeBoxColors.TextPrimary,
-                    )
+                Spacer(Modifier.height(14.dp))
+                Text(
+                    text = "输入作品 ID 开始",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontSize = 15.sp,
+                    color = MergeBoxColors.TextPrimary,
+                )
 
-                    if (state.history.isNotEmpty()) {
-                        Spacer(Modifier.height(16.dp))
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            state.history.take(6).forEach { id ->
-                                Surface(
-                                    onClick = { onHistoryPick(id) },
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = MergeBoxColors.Surface,
-                                    border = BorderStroke(1.dp, MergeBoxColors.Hairline),
-                                ) {
-                                    Text(
-                                        text = "#$id",
-                                        fontSize = 11.5.sp,
-                                        fontFamily = FontFamily.Monospace,
-                                        color = MergeBoxColors.Accent,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                    )
-                                }
+                if (state.history.isNotEmpty()) {
+                    Spacer(Modifier.height(16.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        state.history.take(6).forEach { id ->
+                            Surface(
+                                onClick = { onHistoryPick(id) },
+                                shape = RoundedCornerShape(8.dp),
+                                color = MergeBoxColors.Surface,
+                                border = BorderStroke(1.dp, MergeBoxColors.Hairline),
+                            ) {
+                                Text(
+                                    text = "#$id",
+                                    fontSize = 11.5.sp,
+                                    fontFamily = FontFamily.Monospace,
+                                    color = MergeBoxColors.Accent,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                )
                             }
                         }
                     }

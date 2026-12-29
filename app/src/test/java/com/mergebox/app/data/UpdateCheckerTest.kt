@@ -26,4 +26,12 @@ class UpdateCheckerTest {
         assertNull(UpdateChecker.versionCodeOf("abc"))
         assertNull(UpdateChecker.versionCodeOf("1.100.0"))
     }
+
+    @Test
+    fun parsesContentRangeTotalSize() {
+        assertEquals(16771182L, UpdateChecker.parseTotalSize("bytes 0-65535/16771182"))
+        assertEquals(2048L, UpdateChecker.parseTotalSize(" bytes 0-0/2048 "))
+        assertNull(UpdateChecker.parseTotalSize("bytes 0-100/*"))
+        assertNull(UpdateChecker.parseTotalSize(null))
+    }
 }
