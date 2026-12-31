@@ -17,13 +17,12 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,6 +31,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -42,8 +42,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.ChevronRight
-import androidx.compose.material.icons.rounded.PhotoLibrary
-import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -66,7 +64,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -76,29 +73,32 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mergebox.app.BuildConfig
-import com.mergebox.app.PixivViewModel
 import com.mergebox.app.UpdateViewModel
+import com.mergebox.app.core.module.ModuleLaunch
+import com.mergebox.app.core.module.ModuleRegistry
+import com.mergebox.app.core.module.ToolModule
 import kotlinx.coroutines.launch
 
 /**
- * MergeBox 主页面：精密曜石双工具聚合台 + 统一更新检查。
+ * MergeBox 主页面：数据驱动的双列工具网格 + 统一更新检查。
  *
- * 两个子模块自身不检查更新；冷启动静默检查与手动检查都在这里完成。
+ * 新增模块只需在 [ModuleRegistry] 登记，无需修改本页面。
  */
 @Composable
 fun HomeScreen(
-    pixivVm: PixivViewModel,
+    modules: List<ToolModule>,
     updateVm: UpdateViewModel,
-    showPStation: Boolean,
-    onShowPStation: (Boolean) -> Unit,
-    onOpenSpeed: () -> Unit,
+    activeModuleId: String?,
+    onSelectModule: (ToolModule) -> Unit,
+    onCloseModule: () -> Unit,
 ) {
     val updateState by updateVm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
@@ -110,16 +110,16 @@ fun HomeScreen(
         scope.launch { snackbar.showSnackbar(msg) }
     }
 
-    // 子页面里若正在看大图，MainScreen 自己的 BackHandler 先消费返回键；
-    // 否则由这里退回首页。
-    BackHandler(enabled = showPStation) { onShowPStation(false) }
+    // 子页面内部若注册了自己的 BackHandler（例如全屏看大图），会优先消费返回键；
+    // 否则由这里统一退回首页。
+    BackHandler(enabled = activeModuleId != null) { onCloseModule() }
 
-    // 首页 ↔ P站看图：柔和推入 / 返回缩放滑出过渡（与 SpeedWebActivity 曲线对齐）
+    // 首页 ↔ Compose 子模块：柔和推入 / 返回缩放滑出过渡（与 SpeedWebActivity 曲线对齐）
     AnimatedContent(
-        targetState = showPStation,
+        targetState = activeModuleId,
         transitionSpec = {
-            if (targetState) {
-                // 进入 P站看图：右侧推入 + 首页微左移缩小淡出
+            if (initialState == null && targetState != null) {
+                // 进入模块：右侧推入 + 首页微左移缩小淡出
                 (slideInHorizontally(
                     animationSpec = tween(280, easing = FastOutSlowInEasing),
                 ) { (it * 0.24f).toInt() } + fadeIn(tween(220))) togetherWith
@@ -128,8 +128,8 @@ fun HomeScreen(
                     ) { -(it * 0.10f).toInt() } +
                         scaleOut(targetScale = 0.97f, animationSpec = tween(260, easing = FastOutSlowInEasing)) +
                         fadeOut(tween(180)))
-            } else {
-                // 返回首页：首页从左侧轻微回弹 + P站看图向右滑出
+            } else if (initialState != null && targetState == null) {
+                // 返回首页：首页从左侧轻微回弹 + 子模块向右滑出
                 (slideInHorizontally(
                     animationSpec = tween(260, easing = FastOutSlowInEasing),
                 ) { -(it * 0.10f).toInt() } +
@@ -138,16 +138,15 @@ fun HomeScreen(
                     (slideOutHorizontally(
                         animationSpec = tween(240, easing = FastOutSlowInEasing),
                     ) { (it * 0.24f).toInt() } + fadeOut(tween(170)))
+            } else {
+                fadeIn(tween(200)) togetherWith fadeOut(tween(160))
             }
         },
-        label = "home_pstation_transition",
-    ) { inPStation ->
-        if (inPStation) {
-            // P站看图自带统一顶栏（含返回按钮），避免双层标题堆叠
-            MainScreen(
-                vm = pixivVm,
-                onBack = { onShowPStation(false) },
-            )
+        label = "home_module_transition",
+    ) { moduleId ->
+        val activeCompose = (ModuleRegistry.findById(modules, moduleId)?.launch as? ModuleLaunch.Compose)
+        if (activeCompose != null) {
+            activeCompose.content(onCloseModule)
         } else {
             Scaffold(
                 containerColor = MergeBoxColors.Background,
@@ -168,12 +167,11 @@ fun HomeScreen(
                         .background(MergeBoxColors.Background)
                         .padding(padding),
                 ) {
-                    // 顶部柔和环境光晕，仅做氛围点缀，不影响文字对比度
                     AmbientBackdrop(modifier = Modifier.fillMaxSize())
 
                     HomeContent(
-                        onOpenPStation = { onShowPStation(true) },
-                        onOpenSpeed = onOpenSpeed,
+                        modules = modules,
+                        onSelectModule = onSelectModule,
                         onOpenUpdate = updateVm::openDialog,
                         latestVersion = updateState.latest,
                     )
@@ -220,12 +218,13 @@ private fun AmbientBackdrop(modifier: Modifier = Modifier) {
 
 @Composable
 private fun HomeContent(
-    onOpenPStation: () -> Unit,
-    onOpenSpeed: () -> Unit,
+    modules: List<ToolModule>,
+    onSelectModule: (ToolModule) -> Unit,
     onOpenUpdate: () -> Unit,
     latestVersion: String,
 ) {
     val hasUpdate = latestVersion.isNotEmpty()
+    val rows = remember(modules) { modules.chunked(2) }
 
     Column(
         modifier = Modifier
@@ -281,126 +280,137 @@ private fun HomeContent(
             }
         }
 
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(26.dp))
 
-        // 入口 1：流量消耗器
-        ModuleHeroCard(
-            title = "流量消耗器",
-            icon = Icons.Rounded.Speed,
-            accent = MergeBoxColors.Accent,
-            glowColor = MergeBoxColors.AccentGlow,
-            iconBg = MergeBoxColors.AccentContainer,
-            onClick = onOpenSpeed,
-        )
-
-        Spacer(Modifier.height(14.dp))
-
-        // 入口 2：P站看图
-        ModuleHeroCard(
-            title = "P站看图",
-            icon = Icons.Rounded.PhotoLibrary,
-            accent = MergeBoxColors.Accent,
-            glowColor = MergeBoxColors.AccentGlow,
-            iconBg = MergeBoxColors.AccentContainer,
-            onClick = onOpenPStation,
-        )
+        // 双列工具网格：模块数量增加时自动换行，避免单列大横幅占用过长纵向空间
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            rows.forEach { rowItems ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    rowItems.forEach { module ->
+                        ModuleGridCard(
+                            module = module,
+                            onClick = { onSelectModule(module) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    if (rowItems.size == 1) {
+                        Spacer(Modifier.weight(1f))
+                    }
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun ModuleHeroCard(
-    title: String,
-    icon: ImageVector,
-    accent: Color,
-    glowColor: Color,
-    iconBg: Color,
+private fun ModuleGridCard(
+    module: ToolModule,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
+    val accent = MergeBoxColors.Accent
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.978f else 1f,
+        targetValue = if (pressed) 0.968f else 1f,
         animationSpec = spring(
             dampingRatio = Spring.DampingRatioMediumBouncy,
             stiffness = Spring.StiffnessMediumLow,
         ),
-        label = "card_press_scale",
+        label = "grid_card_press_scale",
     )
 
     Surface(
         onClick = onClick,
         interactionSource = interactionSource,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MergeBoxColors.Surface,
         border = BorderStroke(1.dp, if (pressed) accent.copy(alpha = 0.45f) else MergeBoxColors.Hairline),
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
+            .heightIn(min = 132.dp)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
             },
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
-            // 右上角柔和模块专属光晕
+            // 右上角柔和光晕
             Canvas(modifier = Modifier.matchParentSize()) {
                 drawCircle(
                     brush = Brush.radialGradient(
-                        colors = listOf(glowColor, Color.Transparent),
+                        colors = listOf(MergeBoxColors.AccentGlow, Color.Transparent),
                         center = Offset(size.width * 0.92f, size.height * 0.14f),
-                        radius = size.width * 0.56f,
+                        radius = size.width * 0.76f,
                     ),
-                    radius = size.width * 0.56f,
+                    radius = size.width * 0.76f,
                     center = Offset(size.width * 0.92f, size.height * 0.14f),
                 )
             }
 
-            Row(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 26.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.SpaceBetween,
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(52.dp)
-                        .clip(RoundedCornerShape(15.dp))
-                        .background(iconBg)
-                        .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(15.dp)),
-                    contentAlignment = Alignment.Center,
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = accent,
-                        modifier = Modifier.size(26.dp),
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(46.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .background(MergeBoxColors.AccentContainer)
+                            .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(14.dp)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = module.icon,
+                            contentDescription = null,
+                            tint = accent,
+                            modifier = Modifier.size(24.dp),
+                        )
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .size(28.dp)
+                            .clip(CircleShape)
+                            .background(MergeBoxColors.SurfaceElevated)
+                            .border(1.dp, MergeBoxColors.HairlineStrong, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.ArrowForward,
+                            contentDescription = "进入${module.title}",
+                            tint = accent,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
                 }
 
-                Spacer(Modifier.width(16.dp))
+                Spacer(Modifier.height(18.dp))
 
                 Text(
-                    text = title,
-                    fontSize = 19.sp,
+                    text = module.title,
+                    fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     color = MergeBoxColors.TextPrimary,
-                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
-
-                Box(
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(CircleShape)
-                        .background(MergeBoxColors.SurfaceElevated)
-                        .border(1.dp, MergeBoxColors.HairlineStrong, CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.ArrowForward,
-                        contentDescription = "进入$title",
-                        tint = accent,
-                        modifier = Modifier.size(16.dp),
-                    )
-                }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = module.category.label,
+                    fontSize = 11.5.sp,
+                    color = MergeBoxColors.TextMuted,
+                    maxLines = 1,
+                )
             }
         }
     }

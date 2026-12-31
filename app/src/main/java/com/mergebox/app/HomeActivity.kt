@@ -8,21 +8,22 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModelProvider
-import com.mergebox.app.speed.SpeedWebActivity
+import com.mergebox.app.core.module.ModuleLaunch
+import com.mergebox.app.core.module.ModuleRegistry
+import com.mergebox.app.core.module.ToolModule
 import com.mergebox.app.ui.HomeScreen
 import com.mergebox.app.ui.PStationTheme
-import com.mergebox.app.util.IdParser
 
 /**
- * MergeBox 首页：两个工具入口 + 统一更新检查。
- *
- * 保留原 P站 的剪贴板自动识别与 pstation:// 深链；命中作品链接时直接切到 P站 页面。
+ * MergeBox 宿主 Activity：
+ * 只负责维护模块注册列表、统一更新检查与外部意图分发，不再耦合具体子模块逻辑。
  */
 class HomeActivity : ComponentActivity() {
 
     private lateinit var pixivVm: PixivViewModel
     private lateinit var updateVm: UpdateViewModel
-    private val showPStation = mutableStateOf(false)
+    private lateinit var modules: List<ToolModule>
+    private val activeModuleId = mutableStateOf<String?>(null)
     private var lastClipRead = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -30,22 +31,16 @@ class HomeActivity : ComponentActivity() {
 
         pixivVm = ViewModelProvider(this)[PixivViewModel::class.java]
         updateVm = ViewModelProvider(this)[UpdateViewModel::class.java]
+        modules = ModuleRegistry.createModules(pixivVm)
 
         setContent {
             PStationTheme {
                 HomeScreen(
-                    pixivVm = pixivVm,
+                    modules = modules,
                     updateVm = updateVm,
-                    showPStation = showPStation.value,
-                    onShowPStation = { showPStation.value = it },
-                    onOpenSpeed = {
-                        startActivity(Intent(this, SpeedWebActivity::class.java))
-                        @Suppress("DEPRECATION")
-                        overridePendingTransition(
-                            R.anim.slide_in_right,
-                            R.anim.slide_out_left_subtle,
-                        )
-                    },
+                    activeModuleId = activeModuleId.value,
+                    onSelectModule = ::openModule,
+                    onCloseModule = { activeModuleId.value = null },
                 )
             }
         }
@@ -73,16 +68,39 @@ class HomeActivity : ComponentActivity() {
             ?.coerceToText(this)
             ?.toString()
             .orEmpty()
-        if (text.isNotEmpty()) {
+        if (text.isEmpty()) return
+
+        val matched = ModuleRegistry.findForClipboard(modules, text)
+        if (matched?.id == ModuleRegistry.ID_PSTATION) {
             pixivVm.onClipboard(text)
         }
     }
 
+    private fun openModule(module: ToolModule) {
+        when (val launch = module.launch) {
+            is ModuleLaunch.Compose -> activeModuleId.value = module.id
+            is ModuleLaunch.Activity -> {
+                startActivity(launch.intentFactory(this))
+                val enter = launch.enterAnim
+                val exit = launch.exitAnim
+                if (enter != null && exit != null) {
+                    @Suppress("DEPRECATION")
+                    overridePendingTransition(enter, exit)
+                }
+            }
+        }
+    }
+
     private fun handleIntent(intent: Intent?) {
-        val raw = intent?.data?.toString() ?: return
-        if (!IdParser.isPixivLike(raw)) return
-        showPStation.value = true
-        pixivVm.onClipboard(raw)
-        pixivVm.query()
+        if (intent == null) return
+        val matched = ModuleRegistry.findForIntent(modules, intent) ?: return
+        if (matched.id == ModuleRegistry.ID_PSTATION) {
+            val raw = intent.data?.toString() ?: return
+            activeModuleId.value = matched.id
+            pixivVm.onClipboard(raw)
+            pixivVm.query()
+        } else {
+            openModule(matched)
+        }
     }
 }

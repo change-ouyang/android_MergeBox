@@ -940,7 +940,13 @@
       } catch (e) {}
     }
     await shutdownBeforeExit();
-    window.SpeedNative.exitApp();
+    if (window.SpeedNative.isNative()) {
+      window.SpeedNative.exitApp();
+    } else if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "mergebox:back" }, "*");
+    } else {
+      history.back();
+    }
   };
 
   // 防双击缩放（对齐原站）

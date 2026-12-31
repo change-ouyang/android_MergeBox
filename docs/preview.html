@@ -200,6 +200,139 @@
     background:var(--inset); border:1px solid var(--line); border-radius:7px; padding:3px 8px;
   }
 
+  .module-grid{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:12px;
+  }
+  .grid-card{
+    position:relative; overflow:hidden; cursor:pointer;
+    min-height:132px; padding:16px;
+    background:radial-gradient(150px 120px at 92% 14%, rgba(96,165,250,.14), transparent 72%), var(--surface);
+    border:1px solid var(--line); border-radius:20px;
+    display:flex; flex-direction:column; justify-content:space-between;
+    transition:transform .14s ease, border-color .15s ease;
+  }
+  .grid-card:hover{transform:translateY(-2px); border-color:var(--line-strong)}
+  .grid-card:active{transform:scale(.968); border-color:rgba(96,165,250,.48)}
+  .grid-card-top{display:flex; align-items:center; justify-content:space-between}
+  .grid-ic{
+    width:46px; height:46px; border-radius:14px; flex:none;
+    display:flex; align-items:center; justify-content:center;
+    background:#10243C; border:1px solid rgba(96,165,250,.35); color:var(--accent);
+  }
+  .grid-arrow{
+    width:28px; height:28px; border-radius:50%; background:var(--elevated);
+    border:1px solid var(--line-strong); color:var(--accent);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .grid-card-body{margin-top:18px}
+  .grid-name{font-size:15.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .grid-cat{font-size:11.5px; color:var(--subtle); margin-top:4px}
+
+  /* ---------- 图片混淆 ---------- */
+  .obf-stage{flex:1; min-height:0; padding:14px 16px; display:flex}
+  .obf-surface{
+    position:relative; flex:1; background:var(--chrome); border:1px solid var(--line);
+    border-radius:18px; overflow:hidden; display:flex; align-items:center; justify-content:center;
+  }
+  .obf-empty{
+    width:100%; height:100%; padding:24px; cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  }
+  .obf-empty-ic{
+    width:62px; height:62px; border-radius:18px; background:#10243C;
+    border:1px solid rgba(96,165,250,.35); color:var(--accent);
+    display:flex; align-items:center; justify-content:center; margin-bottom:16px;
+  }
+  .obf-empty strong{font-size:16px; margin-bottom:6px}
+  .obf-empty p{margin:0; font-size:12px; line-height:1.6; color:var(--subtle)}
+  .obf-canvas{max-width:100%; max-height:100%; display:none; object-fit:contain}
+  .obf-pill{
+    position:absolute; top:10px; left:10px; display:none;
+    background:rgba(10,13,18,.76); border:1px solid rgba(255,255,255,.14);
+    border-radius:8px; padding:4px 8px; font-family:var(--mono); font-size:10.5px; color:var(--text);
+  }
+  .obf-panel{
+    background:var(--chrome); border-top:1px solid var(--line);
+    padding:14px 16px 18px; display:flex; flex-direction:column; gap:11px; flex:none;
+  }
+  .obf-row{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .obf-tip{font-size:10.5px; color:var(--subtle)}
+  .obf-actions{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  .obf-btn{
+    border:0; border-radius:12px; padding:12px 10px; font-size:13.5px; font-weight:700;
+    cursor:pointer; font-family:inherit; display:flex; align-items:center; justify-content:center; gap:6px;
+    background:var(--accent); color:var(--accent-deep);
+  }
+  .obf-btn:disabled{opacity:.4; cursor:not-allowed}
+  .obf-btn.outline{
+    background:transparent; border:1px solid var(--line-strong); color:var(--text); font-weight:500;
+    padding:10px 10px; font-size:13px;
+  }
+  .obf-btn.soft{
+    background:var(--accent-soft); border:1px solid rgba(96,165,250,.45); color:var(--accent);
+    padding:10px 10px; font-size:13px; font-weight:600;
+  }
+  .obf-btn.soft:disabled{
+    background:transparent; border-color:var(--line); color:var(--subtle); opacity:1;
+  }
+  .obf-btn.outline:disabled{
+    border-color:var(--line); color:var(--subtle); opacity:1;
+  }
+  .obf-btn.full{grid-column:1 / -1}
+  .obf-loading{
+    position:absolute; inset:0; background:rgba(10,13,18,.68);
+    display:none; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+    font-size:12px; color:var(--muted);
+  }
+
+  /* ---------- 兽音译者 ---------- */
+  .roar-body{flex:1; overflow-y:auto; padding:14px 16px 20px; display:flex; flex-direction:column; gap:12px}
+  .roar-card{
+    background:var(--surface); border:1px solid var(--line); border-radius:16px;
+    overflow:hidden; display:flex; flex-direction:column;
+  }
+  .roar-head{
+    display:flex; align-items:center; gap:4px;
+    padding:9px 12px 9px 14px; border-bottom:1px solid var(--line);
+    background:rgba(255,255,255,.015);
+  }
+  .roar-head strong{font-size:12.5px; font-weight:600; color:var(--muted); flex:1; letter-spacing:.02em}
+  .mini-chip{
+    background:transparent; border:1px solid transparent; color:var(--muted);
+    border-radius:7px; padding:4px 8px; font-size:11.5px; cursor:pointer; font-family:inherit;
+    transition:all .15s;
+  }
+  .mini-chip:hover{background:var(--elevated); border-color:var(--line); color:var(--text)}
+  .roar-ta{
+    width:100%; min-height:144px; resize:none; outline:0; border:0;
+    background:transparent; padding:12px 14px; color:var(--text);
+    font-size:13.5px; line-height:1.6; font-family:inherit;
+  }
+  .roar-ta::placeholder{color:var(--subtle)}
+  .roar-actions{
+    display:grid; grid-template-columns:1fr 1fr; gap:10px;
+  }
+  .roar-act{
+    height:44px; border-radius:12px; font-size:13.5px; font-weight:600;
+    cursor:pointer; font-family:inherit;
+    display:flex; align-items:center; justify-content:center; gap:5px;
+    background:var(--accent-soft); border:1px solid rgba(96,165,250,.36); color:var(--accent);
+    transition:all .14s;
+  }
+  .roar-act:hover{border-color:rgba(96,165,250,.65); background:#132D49}
+  .roar-act:active{transform:scale(.975)}
+  .roar-act.enc{
+    background:var(--surface); border:1px solid var(--line-strong); color:var(--text);
+  }
+  .roar-act.enc:hover{border-color:rgba(96,165,250,.45); color:var(--accent)}
+  .roar-tip{font-size:11px; color:var(--subtle); text-align:center; padding:4px 8px 0; line-height:1.55}
+  .roar-dict-input{
+    width:100%; outline:0; background:var(--inset); border:1px solid var(--line); border-radius:12px;
+    padding:11px 12px; color:var(--text); font-size:16px; font-family:var(--mono); letter-spacing:4px;
+  }
+  .roar-dict-input:focus{border-color:var(--accent)}
+  .roar-dict-err{font-size:11.5px; color:var(--danger); margin-top:6px; display:none}
+
   .integ-card{
     margin-top:8px; background:var(--chrome); border:1px solid var(--line); border-radius:16px; padding:13px 14px;
   }
@@ -404,6 +537,8 @@
     <button class="on" data-go="home">首页</button>
     <button data-go="pstation">P站看图</button>
     <button data-go="speed">流量消耗器</button>
+    <button data-go="obfuscator">图片混淆</button>
+    <button data-go="roar">兽音译者</button>
   </div>
 
   <div class="palette">
@@ -414,9 +549,9 @@
   </div>
 
   <ul>
-    <li><strong>统一图标</strong>：冰蓝同色系 1+2 模块盒（#60A5FA / #3B82F6 / #1E3A5F）</li>
-    <li><strong>首页</strong>：柔和蓝光晕、统一冰蓝 Hero 卡片、版本胶囊与更新横幅</li>
-    <li><strong>P站看图</strong>：单层顶栏、分段格式胶囊、标签流与冰蓝主操作按钮</li>
+    <li><strong>可扩展架构</strong>：<code>ToolModule</code> + <code>ModuleRegistry</code> 统一驱动首页、转场与意图分发</li>
+    <li><strong>首页双列网格</strong>：自适应两列卡片（网络 / 媒体 / 工具），新增模块自动补位</li>
+    <li><strong>图片混淆</strong>：原生 Gilbert 2D 曲线（此处已接入<strong>真实算法</strong>，可选图体验）</li>
     <li><strong>流量消耗器</strong>：右侧为<strong>真实 <code>www/</code> 页面</strong>，全部指示灯与主控统一为冰蓝</li>
   </ul>
 
@@ -472,30 +607,64 @@
 
         <div style="height:28px"></div>
 
-        <div class="hero-card speed" onclick="show('speed')">
-          <div class="hero-top">
-            <div class="hero-ic">
-              <svg viewBox="0 0 24 24" width="25" height="25" fill="currentColor"><path d="M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zM10.59 15.41a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z"/></svg>
+        <div class="module-grid">
+          <div class="grid-card" onclick="show('speed')">
+            <div class="grid-card-top">
+              <div class="grid-ic">
+                <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><path d="M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zM10.59 15.41a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z"/></svg>
+              </div>
+              <div class="grid-arrow">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+              </div>
             </div>
-            <div class="hero-info">
-              <div class="hero-name" style="margin:0">流量消耗器</div>
-            </div>
-            <div class="hero-arrow">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+            <div class="grid-card-body">
+              <div class="grid-name">流量消耗器</div>
+              <div class="grid-cat">网络</div>
             </div>
           </div>
-        </div>
 
-        <div class="hero-card gallery" onclick="show('pstation')">
-          <div class="hero-top">
-            <div class="hero-ic">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4l2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z"/></svg>
+          <div class="grid-card" onclick="show('pstation')">
+            <div class="grid-card-top">
+              <div class="grid-ic">
+                <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><path d="M22 16V4c0-1.1-.9-2-2-2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2zm-11-4l2.03 2.71L16 11l4 5H8l3-4zM2 6v14c0 1.1.9 2 2 2h14v-2H4V6H2z"/></svg>
+              </div>
+              <div class="grid-arrow">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+              </div>
             </div>
-            <div class="hero-info">
-              <div class="hero-name" style="margin:0">P站看图</div>
+            <div class="grid-card-body">
+              <div class="grid-name">P站看图</div>
+              <div class="grid-cat">媒体</div>
             </div>
-            <div class="hero-arrow">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+          </div>
+
+          <div class="grid-card" onclick="show('obfuscator')">
+            <div class="grid-card-top">
+              <div class="grid-ic">
+                <svg viewBox="0 0 24 24" width="23" height="23" fill="currentColor"><circle cx="6" cy="10" r="1"/><circle cx="6" cy="14" r="1"/><circle cx="10" cy="6" r="1"/><circle cx="10" cy="10" r="1.5"/><circle cx="10" cy="14" r="1.5"/><circle cx="10" cy="18" r="1"/><circle cx="14" cy="6" r="1"/><circle cx="14" cy="10" r="1.5"/><circle cx="14" cy="14" r="1.5"/><circle cx="14" cy="18" r="1"/><circle cx="18" cy="10" r="1"/><circle cx="18" cy="14" r="1"/></svg>
+              </div>
+              <div class="grid-arrow">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+              </div>
+            </div>
+            <div class="grid-card-body">
+              <div class="grid-name">图片混淆</div>
+              <div class="grid-cat">工具</div>
+            </div>
+          </div>
+
+          <div class="grid-card" onclick="show('roar')">
+            <div class="grid-card-top">
+              <div class="grid-ic">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><circle cx="4.5" cy="9.5" r="2.2"/><circle cx="9" cy="5.5" r="2.2"/><circle cx="15" cy="5.5" r="2.2"/><circle cx="19.5" cy="9.5" r="2.2"/><path d="M17.34 14.86c-.87-1.02-1.6-1.89-2.48-2.91-.46-.54-1.05-1.08-1.75-1.32-.11-.04-.22-.07-.33-.09-.25-.04-.52-.04-.78-.04s-.53 0-.79.05c-.11.02-.22.05-.33.09-.7.24-1.28.78-1.75 1.32-.87 1.02-1.6 1.89-2.48 2.91-1.31 1.31-2.92 2.76-2.62 4.79.29 1.02 1.02 2.03 2.33 2.32.73.15 3.06-.44 5.54-.44h.18c2.48 0 4.81.58 5.54.44 1.31-.29 2.04-1.31 2.33-2.32.31-2.04-1.3-3.49-2.61-4.8z"/></svg>
+              </div>
+              <div class="grid-arrow">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+              </div>
+            </div>
+            <div class="grid-card-body">
+              <div class="grid-name">兽音译者</div>
+              <div class="grid-cat">工具</div>
             </div>
           </div>
         </div>
@@ -599,6 +768,119 @@
         <iframe id="speedFrame" title="流量消耗器真实页面"></iframe>
       </div>
     </div>
+
+    <!-- 图片混淆（真实 Gilbert 2D 交互预览） -->
+    <div class="view" id="view-obfuscator">
+      <div class="ps-top">
+        <button class="ps-back" onclick="show('home')" title="返回首页">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <div class="ps-title-wrap">
+          <strong>图片混淆</strong>
+        </div>
+        <button class="ps-hist" id="obfSwapBtn" onclick="obfPickFile()">
+          <span id="obfSwapLabel">选图</span>
+        </button>
+      </div>
+
+      <input type="file" id="obfFile" accept="image/*" style="display:none">
+
+      <div class="obf-stage">
+        <div class="obf-surface">
+          <div class="obf-empty" id="obfEmpty" onclick="obfPickFile()">
+            <div class="obf-empty-ic">
+              <svg viewBox="0 0 24 24" width="29" height="29" fill="currentColor"><path d="M19 7v2.99s-1.99.01-2 0V7h-3s.01-1.99 0-2h3V2h2v3h3v2h-3zm-3 4V8h-3V5H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2v-8h-3zM5 19l3-4 2 3 3-4 4 5H5z"/></svg>
+            </div>
+            <strong>点击选择图片</strong>
+            <p>基于 Gilbert 2D 空间填充曲线<br>保持像素空间相关性，本地离线处理</p>
+          </div>
+          <canvas class="obf-canvas" id="obfCanvas"></canvas>
+          <div class="obf-pill" id="obfPill"></div>
+          <div class="obf-loading" id="obfLoading">正在处理像素…</div>
+        </div>
+      </div>
+
+      <div class="obf-panel">
+        <div class="obf-row">
+          <div class="seg" id="obfFmtSeg">
+            <button class="on" data-fmt="jpg">JPG 95</button>
+            <button data-fmt="png">PNG 无损</button>
+          </div>
+          <span class="obf-tip">改变分辨率将无法还原</span>
+        </div>
+
+        <div class="obf-actions" id="obfReadyActions">
+          <button class="obf-btn" id="obfEncBtn" onclick="obfRun(true)" disabled>混淆</button>
+          <button class="obf-btn" id="obfDecBtn" onclick="obfRun(false)" disabled>解混淆</button>
+          <button class="obf-btn outline" id="obfRestoreBtn" onclick="obfRestore()" disabled>还原</button>
+          <button class="obf-btn soft" id="obfSaveBtn" onclick="obfSave()" disabled>保存相册</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 兽音译者（真实编解码预览） -->
+    <div class="view" id="view-roar">
+      <div class="ps-top">
+        <button class="ps-back" onclick="show('home')" title="返回首页">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <div class="ps-title-wrap">
+          <strong>兽音译者</strong>
+        </div>
+        <button class="ps-hist" id="roarDictBtn" onclick="roarOpenDict()">
+          <span id="roarDictLabel">嗷呜啊~</span>
+        </button>
+      </div>
+
+      <div class="roar-body">
+        <div class="roar-card">
+          <div class="roar-head">
+            <strong>密文</strong>
+            <button class="mini-chip" onclick="roarPaste('roarCipher')">粘贴</button>
+            <button class="mini-chip" onclick="roarCopy('roarCipher','密文')">复制</button>
+            <button class="mini-chip" onclick="roarClearOne('roarCipher')">清空</button>
+          </div>
+          <textarea class="roar-ta" id="roarCipher" placeholder="请将兽语密文粘贴到这里"></textarea>
+        </div>
+
+        <div class="roar-actions">
+          <button class="roar-act" onclick="roarDecode()">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M11 4v12.17l-4.59-4.58L5 13l7 7 7-7-1.41-1.41L13 16.17V4h-2z"/></svg>
+            解码
+          </button>
+          <button class="roar-act enc" onclick="roarEncode()">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M13 20V7.83l4.59 4.58L19 11l-7-7-7 7 1.41 1.41L11 7.83V20h2z"/></svg>
+            编码
+          </button>
+        </div>
+
+        <div class="roar-card">
+          <div class="roar-head">
+            <strong>明文</strong>
+            <button class="mini-chip" onclick="roarPaste('roarPlain')">粘贴</button>
+            <button class="mini-chip" onclick="roarCopy('roarPlain','明文')">复制</button>
+            <button class="mini-chip" onclick="roarClearOne('roarPlain')">清空</button>
+          </div>
+          <textarea class="roar-ta" id="roarPlain" placeholder="请在此输入明文"></textarea>
+        </div>
+
+        <div class="roar-tip">提示：解码会自动识别密文自带的 4 字符字典；点击右上角可自定义编码兽语。</div>
+      </div>
+    </div>
+    </div>
+
+    <div class="overlay" id="roarDictOverlay">
+      <div class="dlg">
+        <h3>自定义兽语字典</h3>
+        <p style="margin-bottom:10px">请输入恰好 4 个互不相同的字符（支持中文、符号或 emoji）。</p>
+        <input class="roar-dict-input" id="roarDictInput" maxlength="16">
+        <div class="roar-dict-err" id="roarDictErr"></div>
+        <div class="actions">
+          <button class="btn" style="color:var(--accent);margin-right:auto" onclick="roarResetDict()">默认</button>
+          <button class="btn" onclick="roarCloseDict()">取消</button>
+          <button class="btn solid" id="roarDictSaveBtn" onclick="roarSaveDict()">确定</button>
+        </div>
+      </div>
     </div>
 
     <div class="overlay" id="updateOverlay">
@@ -628,7 +910,7 @@
   let speedLoaded = false;
   let psHasSample = false;
   let currentView = 'home';
-  const viewOrder = { home: 0, pstation: 1, speed: 2 };
+  const viewOrder = { home: 0, pstation: 1, speed: 2, obfuscator: 3, roar: 4 };
 
   function show(name) {
     if (name === currentView) return;
@@ -665,11 +947,252 @@
   });
 
   document.querySelectorAll('.seg button').forEach(b => {
+    if (b.closest('#obfFmtSeg')) return;
     b.addEventListener('click', () => {
-      document.querySelectorAll('.seg button').forEach(x => x.classList.remove('on'));
+      b.closest('.seg').querySelectorAll('button').forEach(x => x.classList.remove('on'));
       b.classList.add('on');
     });
   });
+
+  // 图片混淆：真实 Gilbert 2D 交互逻辑（与 ObfuscatorScreen / Gilbert2d.kt 一致）
+  let obfFmt = 'jpg';
+  let obfOriginalData = null;
+  let obfCurrentData = null;
+  let obfKind = '原图';
+  const obfCanvas = document.getElementById('obfCanvas');
+  const obfCtx = obfCanvas.getContext('2d');
+
+  document.querySelectorAll('#obfFmtSeg button').forEach(b => {
+    b.addEventListener('click', () => {
+      obfFmt = b.dataset.fmt;
+      document.querySelectorAll('#obfFmtSeg button').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+    });
+  });
+
+  function obfPickFile() { document.getElementById('obfFile').click(); }
+  function obfUpdatePill() {
+    document.getElementById('obfPill').textContent = `${obfCanvas.width} × ${obfCanvas.height} · ${obfKind}`;
+  }
+  function obfShowReady() {
+    document.getElementById('obfEmpty').style.display = 'none';
+    obfCanvas.style.display = 'block';
+    document.getElementById('obfPill').style.display = 'block';
+    document.getElementById('obfSwapLabel').textContent = '换图';
+    document.getElementById('obfEncBtn').disabled = false;
+    document.getElementById('obfDecBtn').disabled = false;
+    document.getElementById('obfSaveBtn').disabled = false;
+    document.getElementById('obfRestoreBtn').disabled = (obfKind === '原图');
+    obfUpdatePill();
+  }
+
+  document.getElementById('obfFile').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      obfCanvas.width = img.width;
+      obfCanvas.height = img.height;
+      obfCtx.drawImage(img, 0, 0);
+      URL.revokeObjectURL(url);
+      obfOriginalData = obfCtx.getImageData(0, 0, img.width, img.height);
+      obfCurrentData = new ImageData(new Uint8ClampedArray(obfOriginalData.data), img.width, img.height);
+      obfKind = '原图';
+      obfShowReady();
+    };
+    img.src = url;
+    e.target.value = '';
+  });
+
+  function gilbert2dIndices(width, height) {
+    const out = new Int32Array(width * height);
+    let cursor = 0;
+    function gen(x, y, ax, ay, bx, by) {
+      const w = Math.abs(ax + ay), h = Math.abs(bx + by);
+      const dax = Math.sign(ax), day = Math.sign(ay), dbx = Math.sign(bx), dby = Math.sign(by);
+      if (h === 1) { for (let i = 0; i < w; i++) { out[cursor++] = y * width + x; x += dax; y += day; } return; }
+      if (w === 1) { for (let i = 0; i < h; i++) { out[cursor++] = y * width + x; x += dbx; y += dby; } return; }
+      let ax2 = ax >> 1, ay2 = ay >> 1, bx2 = bx >> 1, by2 = by >> 1;
+      const w2 = Math.abs(ax2 + ay2), h2 = Math.abs(bx2 + by2);
+      if (2 * w > 3 * h) {
+        if ((w2 % 2 !== 0) && (w > 2)) { ax2 += dax; ay2 += day; }
+        gen(x, y, ax2, ay2, bx, by);
+        gen(x + ax2, y + ay2, ax - ax2, ay - ay2, bx, by);
+      } else {
+        if ((h2 % 2 !== 0) && (h > 2)) { bx2 += dbx; by2 += dby; }
+        gen(x, y, bx2, by2, ax2, ay2);
+        gen(x + bx2, y + by2, ax, ay, bx - bx2, by - by2);
+        gen(x + (ax - dax) + (bx2 - dbx), y + (ay - day) + (by2 - dby), -bx2, -by2, -(ax - ax2), -(ay - ay2));
+      }
+    }
+    if (width >= height) gen(0, 0, width, 0, 0, height);
+    else gen(0, 0, 0, height, width, 0);
+    return out;
+  }
+
+  function obfRun(encrypt) {
+    if (!obfCurrentData) return;
+    const loading = document.getElementById('obfLoading');
+    loading.style.display = 'flex';
+    setTimeout(() => {
+      const w = obfCanvas.width, h = obfCanvas.height, total = w * h;
+      const curve = gilbert2dIndices(w, h);
+      const offset = Math.floor((Math.sqrt(5) - 1) / 2 * total + 0.5) % total;
+      const gap = total - offset;
+      const src = new Uint32Array(obfCurrentData.data.buffer);
+      const dstBuf = new Uint32Array(total);
+      if (encrypt) {
+        for (let i = 0; i < total; i++) {
+          const j = i < gap ? i + offset : i - gap;
+          dstBuf[curve[j]] = src[curve[i]];
+        }
+      } else {
+        for (let i = 0; i < total; i++) {
+          const j = i < gap ? i + offset : i - gap;
+          dstBuf[curve[i]] = src[curve[j]];
+        }
+      }
+      obfCurrentData = new ImageData(new Uint8ClampedArray(dstBuf.buffer), w, h);
+      obfCtx.putImageData(obfCurrentData, 0, 0);
+      obfKind = encrypt ? '已混淆' : '已解混淆';
+      loading.style.display = 'none';
+      obfShowReady();
+    }, 20);
+  }
+
+  function obfRestore() {
+    if (!obfOriginalData) return;
+    obfCurrentData = new ImageData(new Uint8ClampedArray(obfOriginalData.data), obfOriginalData.width, obfOriginalData.height);
+    obfCtx.putImageData(obfCurrentData, 0, 0);
+    obfKind = '原图';
+    obfShowReady();
+    toast('已还原原图');
+  }
+
+  function obfSave() {
+    if (!obfCurrentData) return;
+    const mime = obfFmt === 'png' ? 'image/png' : 'image/jpeg';
+    const quality = obfFmt === 'png' ? 1 : 0.95;
+    obfCanvas.toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `obf_preview.${obfFmt}`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      toast(`已导出 ${obfFmt.toUpperCase()}（预览模式）`);
+    }, mime, quality);
+  }
+
+  // 兽音译者：真实编解码逻辑（与 RoarCipher.kt / roar.iiilab.com 完全一致）
+  let roarDict = '嗷呜啊~';
+  const roarSplitCP = (s) => Array.from(s);
+  const roarValidDict = (s) => {
+    const p = roarSplitCP(s);
+    return p.length === 4 && new Set(p).size === 4;
+  };
+  function roarEncodeStr(plain, dict) {
+    const d = roarSplitCP(dict);
+    if (d.length !== 4 || new Set(d).size !== 4) throw new Error('字典必须是 4 个互不相同的字符');
+    if (!plain) return '';
+    let out = d[3] + d[1] + d[0];
+    let idx = 0;
+    for (let i = 0; i < plain.length; i++) {
+      const code = plain.charCodeAt(i);
+      for (const shift of [12, 8, 4, 0]) {
+        const nibble = (code >>> shift) & 0xf;
+        const k = (nibble + idx) & 0xf;
+        out += d[k >>> 2] + d[k & 3];
+        idx++;
+      }
+    }
+    return out + d[2];
+  }
+  function roarDecodeStr(cipher) {
+    const parts = roarSplitCP(cipher.trim());
+    if (parts.length === 0) return '';
+    if (parts.length < 4) throw new Error('密文格式不正确（长度不足）');
+    const d0 = parts[2], d1 = parts[1], d2 = parts[parts.length - 1], d3 = parts[0];
+    const lookup = new Map([[d0, 0], [d1, 1], [d2, 2], [d3, 3]]);
+    if (lookup.size !== 4) throw new Error('密文格式不正确（首尾字典字符重复）');
+    const bodyLen = parts.length - 4;
+    if (bodyLen <= 0 || bodyLen % 8 !== 0) throw new Error('密文格式不正确（内容长度异常）');
+    let out = '', idx = 0, val = 0, nc = 0;
+    for (let p = 3; p < parts.length - 1; p += 2) {
+      if (!lookup.has(parts[p]) || !lookup.has(parts[p + 1])) throw new Error('密文包含非法字符');
+      const k = (lookup.get(parts[p]) << 2) | lookup.get(parts[p + 1]);
+      const nibble = (k - (idx & 0xf) + 16) & 0xf;
+      val = (val << 4) | nibble;
+      nc++; idx++;
+      if (nc === 4) { out += String.fromCharCode(val); val = 0; nc = 0; }
+    }
+    return out;
+  }
+  function roarEncode() {
+    const plain = document.getElementById('roarPlain').value;
+    if (!plain) { toast('请先输入明文'); return; }
+    try {
+      document.getElementById('roarCipher').value = roarEncodeStr(plain, roarDict);
+      toast('编码完成');
+    } catch (e) { toast(e.message || '编码失败'); }
+  }
+  function roarDecode() {
+    const cipher = document.getElementById('roarCipher').value;
+    if (!cipher.trim()) { toast('请先输入或粘贴密文'); return; }
+    try {
+      document.getElementById('roarPlain').value = roarDecodeStr(cipher);
+      toast('解码完成');
+    } catch (e) { toast(e.message || '解码失败'); }
+  }
+  function roarClearOne(id) {
+    document.getElementById(id).value = '';
+  }
+  async function roarCopy(id, label) {
+    const val = document.getElementById(id).value;
+    if (!val) { toast('内容为空'); return; }
+    try { await navigator.clipboard.writeText(val); toast(`已复制${label}`); }
+    catch (e) { toast('复制失败，请手动长按复制'); }
+  }
+  async function roarPaste(id) {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text) { toast('剪贴板为空'); return; }
+      document.getElementById(id).value = text;
+    } catch (e) { toast('浏览器未授予剪贴板读取权限，请直接粘贴'); }
+  }
+  function roarUpdateDictCheck() {
+    const inp = document.getElementById('roarDictInput');
+    const err = document.getElementById('roarDictErr');
+    const btn = document.getElementById('roarDictSaveBtn');
+    const ok = roarValidDict(inp.value);
+    btn.disabled = !ok;
+    if (inp.value && !ok) {
+      err.textContent = `需要恰好 4 个不重复字符（当前 ${roarSplitCP(inp.value).length} 个）`;
+      err.style.display = 'block';
+    } else {
+      err.style.display = 'none';
+    }
+  }
+  document.getElementById('roarDictInput').addEventListener('input', roarUpdateDictCheck);
+  function roarOpenDict() {
+    document.getElementById('roarDictInput').value = roarDict;
+    roarUpdateDictCheck();
+    document.getElementById('roarDictOverlay').classList.add('on');
+  }
+  function roarCloseDict() { document.getElementById('roarDictOverlay').classList.remove('on'); }
+  function roarResetDict() {
+    document.getElementById('roarDictInput').value = '嗷呜啊~';
+    roarUpdateDictCheck();
+  }
+  function roarSaveDict() {
+    const v = document.getElementById('roarDictInput').value;
+    if (!roarValidDict(v)) return;
+    roarDict = v;
+    document.getElementById('roarDictLabel').textContent = v;
+    roarCloseDict();
+    toast(`已切换兽语：${v}`);
+  }
 
   function togglePStationSample(forceOn) {
     show('pstation');
