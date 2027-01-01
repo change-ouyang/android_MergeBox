@@ -174,6 +174,9 @@ fun HomeScreen(
                         onSelectModule = onSelectModule,
                         onOpenUpdate = updateVm::openDialog,
                         latestVersion = updateState.latest,
+                        downloading = updateState.downloading,
+                        probing = updateState.probing,
+                        progress = updateState.progress,
                     )
                 }
             }
@@ -181,12 +184,18 @@ fun HomeScreen(
     }
 
     // 更新弹窗挂在首页树上：冷启动静默检查发现新版时展示顶部横幅，
-    // 点击横幅弹出本对话框，下载完成后由 UpdateViewModel 唤起系统安装器。
+    // 点击横幅弹出本对话框，确认后由 UpdateDownloadService（前台服务）保活下载。
     if (updateState.latest.isNotEmpty() && updateState.dialog) {
         UpdateDialog(
             latestVersion = updateState.latest,
+            downloading = updateState.downloading,
+            probing = updateState.probing,
             progress = updateState.progress,
+            speedText = updateState.speedText,
+            sourceLabel = updateState.sourceLabel,
             onDownload = updateVm::downloadUpdate,
+            onCancel = updateVm::cancelDownload,
+            onOpenBrowser = updateVm::openInBrowser,
             onDismiss = updateVm::dismissUpdate,
         )
     }
@@ -222,6 +231,9 @@ private fun HomeContent(
     onSelectModule: (ToolModule) -> Unit,
     onOpenUpdate: () -> Unit,
     latestVersion: String,
+    downloading: Boolean,
+    probing: Boolean,
+    progress: Int,
 ) {
     val hasUpdate = latestVersion.isNotEmpty()
     val rows = remember(modules) { modules.chunked(2) }
@@ -275,6 +287,9 @@ private fun HomeContent(
                 Spacer(Modifier.height(16.dp))
                 UpdateBanner(
                     latestVersion = latestVersion,
+                    downloading = downloading,
+                    probing = probing,
+                    progress = progress,
                     onClick = onOpenUpdate,
                 )
             }
@@ -419,8 +434,17 @@ private fun ModuleGridCard(
 @Composable
 private fun UpdateBanner(
     latestVersion: String,
+    downloading: Boolean,
+    probing: Boolean,
+    progress: Int,
     onClick: () -> Unit,
 ) {
+    val label = when {
+        downloading && probing -> "正在准备下载 v$latestVersion…"
+        downloading && progress in 0..99 -> "正在下载 v$latestVersion · $progress%"
+        downloading -> "正在下载 v$latestVersion…"
+        else -> "发现新版本 v$latestVersion"
+    }
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
@@ -448,7 +472,7 @@ private fun UpdateBanner(
             }
             Spacer(Modifier.width(10.dp))
             Text(
-                text = "发现新版本 v$latestVersion",
+                text = label,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = MergeBoxColors.TextPrimary,
@@ -574,13 +598,18 @@ private fun MergeBoxMark(modifier: Modifier = Modifier) {
 @Composable
 private fun UpdateDialog(
     latestVersion: String,
+    downloading: Boolean,
+    probing: Boolean,
     progress: Int,
+    speedText: String,
+    sourceLabel: String,
     onDownload: () -> Unit,
+    onCancel: () -> Unit,
+    onOpenBrowser: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val downloading = progress in 0..99
     AlertDialog(
-        onDismissRequest = { if (!downloading) onDismiss() },
+        onDismissRequest = onDismiss,
         containerColor = MergeBoxColors.Surface,
         shape = RoundedCornerShape(22.dp),
         title = {
@@ -645,20 +674,44 @@ private fun UpdateDialog(
 
                 if (downloading) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        LinearProgressIndicator(
-                            progress = { progress / 100f },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(6.dp)
-                                .clip(RoundedCornerShape(3.dp)),
-                            color = MergeBoxColors.Accent,
-                            trackColor = MergeBoxColors.Inset,
-                        )
+                        if (probing || progress < 0) {
+                            LinearProgressIndicator(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(3.dp)),
+                                color = MergeBoxColors.Accent,
+                                trackColor = MergeBoxColors.Inset,
+                            )
+                        } else {
+                            LinearProgressIndicator(
+                                progress = { progress.coerceIn(0, 100) / 100f },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(3.dp)),
+                                color = MergeBoxColors.Accent,
+                                trackColor = MergeBoxColors.Inset,
+                            )
+                        }
+                        val statusLine = when {
+                            probing -> "正在并发测速选源…"
+                            else -> buildString {
+                                if (progress >= 0) append("$progress%") else append("下载中")
+                                if (speedText.isNotBlank() && speedText != "--") append(" · $speedText")
+                                if (sourceLabel.isNotBlank()) append(" · $sourceLabel")
+                            }
+                        }
                         Text(
-                            text = "$progress%",
+                            text = statusLine,
                             fontSize = 12.sp,
                             fontFamily = FontFamily.Monospace,
                             color = MergeBoxColors.TextSecondary,
+                        )
+                        Text(
+                            text = "已开启前台保活，关闭弹窗或息屏仍会继续下载",
+                            fontSize = 11.sp,
+                            color = MergeBoxColors.TextMuted,
                         )
                     }
                 }
@@ -676,12 +729,32 @@ private fun UpdateDialog(
                 ) {
                     Text("下载并安装", fontWeight = FontWeight.SemiBold)
                 }
+            } else {
+                Button(
+                    onClick = onDismiss,
+                    shape = RoundedCornerShape(10.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MergeBoxColors.AccentContainer,
+                        contentColor = MergeBoxColors.Accent,
+                    ),
+                ) {
+                    Text("后台下载", fontWeight = FontWeight.SemiBold)
+                }
             }
         },
         dismissButton = {
-            if (!downloading) {
-                TextButton(onClick = onDismiss) {
-                    Text("以后再说", color = MergeBoxColors.TextSecondary)
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                TextButton(onClick = onOpenBrowser) {
+                    Text("浏览器下载", color = MergeBoxColors.Accent)
+                }
+                if (downloading) {
+                    TextButton(onClick = onCancel) {
+                        Text("取消", color = MergeBoxColors.Danger)
+                    }
+                } else {
+                    TextButton(onClick = onDismiss) {
+                        Text("以后再说", color = MergeBoxColors.TextSecondary)
+                    }
                 }
             }
         },

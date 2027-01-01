@@ -70,6 +70,12 @@
                 android:value="User-initiated continuous network throughput and data-consumption testing" />
         </service>
 
+        <!-- 更新下载前台服务：保证息屏或切后台时 APK 更新下载不断流 -->
+        <service
+            android:name=".data.UpdateDownloadService"
+            android:foregroundServiceType="dataSync"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
