@@ -44,7 +44,7 @@ object PixivSource {
     private val pageCache = ConcurrentHashMap<String, CachedPages>()
 
     /** 自建 Worker：内容与官方一致，但受链路限制比较慢，只用于「刷新」和兜底 */
-    private const val CORRECT_MIRROR = "https://img.schoolday.cc.cd"
+    private const val CORRECT_MIRROR = "https://img.datelive.de5.net"
 
     /** 非 0 时给每张图带 `?v=<token>`，用来绕开第三方 CDN 里缓存的旧版本 */
     @Volatile

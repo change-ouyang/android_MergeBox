@@ -25,7 +25,7 @@ import java.util.concurrent.TimeUnit
  */
 object PreferredDns : Dns {
 
-    private const val WORKER_HOST = "img.schoolday.cc.cd"
+    private const val WORKER_HOST = "img.datelive.de5.net"
     private const val PREFS = "pstation_dns"
     private const val KEY_RANKED = "ranked_ips"
 

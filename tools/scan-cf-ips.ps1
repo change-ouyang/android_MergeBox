@@ -1,14 +1,14 @@
-# 扫描 Cloudflare 段里国内直连较快的 IP，输出可直接填进 App 的列表
+﻿# 扫描 Cloudflare 段里国内直连较快的 IP，输出可直接填进 App 的列表
 #
 # 背景：同样一张 1.7MB 的图，CF 不同 IP 段在国内速度能差几百倍
 #   （104.21/172.67 段常见 25KB/s ~ 37B/s；162.159 段实测 450-937KB/s）
 # IP 段归属长期稳定，但「哪个 IP 在你那条线路上快」会随时间/运营商变化，
 # 所以需要时可以重跑这个脚本更新 candidates。
 #
-# 用法：.\tools\scan-cf-ips.ps1 -Host img.schoolday.cc.cd -Path /82775556.jpg
+# 用法：.\tools\scan-cf-ips.ps1 -Host img.datelive.de5.net -Path /82775556.jpg
 
 param(
-    [string]$HostName = "img.schoolday.cc.cd",
+    [string]$HostName = "img.datelive.de5.net",
     [string]$Path = "/82775556.jpg",
     [int]$Seconds = 8,
     [int]$Top = 5

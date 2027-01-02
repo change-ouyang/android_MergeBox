@@ -25,7 +25,7 @@ android {
             "String",
             "MIRRORS",
             // 自建 Worker 放第一位：内容与官方一致，且通过 IP 优选后速度最快
-            "\"https://img.schoolday.cc.cd,https://pixiv.re,https://pixiv.cat\""
+            "\"https://img.datelive.de5.net,https://pixiv.re,https://pixiv.cat\""
         )
     }
 
